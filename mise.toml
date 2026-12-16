@@ -1,7 +1,7 @@
 [tools]
 node = "lts"
 pnpm = "latest"
-python = "3.14.10"
+python = "3.14.11"
 typos = "latest"
 uv = "latest"
 task = "latest"
