@@ -28,6 +28,12 @@ categories:
   - key: lipman2023
     note:
     - Flow Matchingの原論文。拡散モデルと連続正規化フローの統一。
+  - key: liu2023flow
+    note:
+    - Rectified Flowの提案。データとノイズを直線軌道で結ぶ枠組みとreflow。
+  - key: esser2024
+    note:
+    - Rectified Flowを基盤にしたTransformerによる高解像度画像生成（Stable Diffusion 3）。
 - title: スコアマッチング
   entries:
   - key: hyvärinen2005
