@@ -27,6 +27,14 @@ categories:
   - key: girdhar2023
     note:
     - 6モダリティを単一空間に統合。画像をアンカーとした設計を提案。
+- title: 視覚言語モデルとシグモイド損失
+  entries:
+  - key: liu2023llava
+    note:
+    - 視覚エンコーダと言語モデルを接続した視覚言語モデルLLaVA。射影による「翻訳」型の構成例。
+  - key: zhai2023
+    note:
+    - SigLIP。softmax正規化を使わず、画像とテキストの各ペアを独立に扱うシグモイド損失を提案。
 - title: マルチモーダル学習のサーベイ
   entries:
   - key: baltrusaitis2019
