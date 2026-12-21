@@ -15,6 +15,14 @@ categories:
   - key: wang2023
     note:
     - 複数回のCoTサンプリングと多数決による精度向上。
+- title: 学習された推論
+  entries:
+  - key: openai2024o1
+    note:
+    - 思考の連鎖を使って推論するよう、大規模な強化学習で訓練されたo1系列のシステムカード。
+  - key: deepseek2025
+    note:
+    - 教師あり微調整なしの大規模な強化学習で推論行動が現れたと報告したDeepSeek-R1-Zeroと、DeepSeek-R1。
 - title: スケーリング則
   entries:
   - key: kaplan2020
