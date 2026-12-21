@@ -23,6 +23,11 @@ categories:
   - key: deepseek2025
     note:
     - 教師あり微調整なしの大規模な強化学習で推論行動が現れたと報告したDeepSeek-R1-Zeroと、DeepSeek-R1。
+- title: 拡散言語モデル
+  entries:
+  - key: li2025dlm
+    note:
+    - 拡散言語モデルのサーベイ。並列生成による推論の低遅延化と、自己回帰型に匹敵する性能への到達を整理。
 - title: スケーリング則
   entries:
   - key: kaplan2020
