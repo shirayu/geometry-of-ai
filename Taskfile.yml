@@ -25,9 +25,9 @@ tasks:
   update:
     desc: Update and install Python and Node dependencies
     cmds:
-      - mise install
+      - mise upgrade
       - uv sync --upgrade
-      - pnpm install
+      - pnpm update
 
   dev:
     desc: Start dev server
