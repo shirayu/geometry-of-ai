@@ -12,8 +12,8 @@ importers:
         specifier: ^0.19.1
         version: 0.19.1
       markdown-it:
-        specifier: ^15.1.0
-        version: 15.1.0
+        specifier: ^15.2.0
+        version: 15.2.0
       markdownlint-cli2:
         specifier: ^0.24.2
         version: 0.24.2
@@ -728,8 +728,8 @@ packages:
     resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
     engines: {node: '>=12'}
 
-  argparse@3.0.4:
-    resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   birpc@2.9.0:
     resolution: {integrity: sha512-KrayHS5pBi69Xi9JmvoqrIgYGDkD6mcSe/i6YKi3w5kekCLzrX4+nawcXqrj2tIp50Kw/mT/s3p+GVK0A0sKxw==}
@@ -1194,8 +1194,8 @@ packages:
     resolution: {integrity: sha512-+Az7Ojz3iRGu8KYMvJ6xVhvrxP3eE+vEtJX75Ow88XBpcQNV/0lGX5ZynIIBftREo4DC2jsveAMDaeltmm8QvQ==}
     hasBin: true
 
-  markdown-it@15.1.0:
-    resolution: {integrity: sha512-E6taz2PK9J4gjjLUWLEbUO3l6wnlxUMY4rD221N9SQgusthhVyumVewMFdH+qSnIvD6y4Gq5pcEpIhUCeVnsCQ==}
+  markdown-it@15.2.0:
+    resolution: {integrity: sha512-VNZbudCJJe79woBxhGjMtsUuJ3tyh+G7hG0HQRv5QpXx0CgoprqUuGsgeFPF5SjDe1IREN5OchFqx9YWVLk3NQ==}
     hasBin: true
 
   markdownlint-cli2-formatter-default@0.0.6:
@@ -2289,7 +2289,7 @@ snapshots:
 
   ansi-regex@6.6.0: {}
 
-  argparse@3.0.4: {}
+  argparse@3.0.5: {}
 
   birpc@2.9.0: {}
 
@@ -2749,7 +2749,7 @@ snapshots:
 
   js-yaml@5.5.0:
     dependencies:
-      argparse: 3.0.4
+      argparse: 3.0.5
 
   jsonc-parser@3.3.1: {}
 
@@ -2800,16 +2800,16 @@ snapshots:
 
   markdown-it@15.0.3:
     dependencies:
-      argparse: 3.0.4
+      argparse: 3.0.5
       entities: 8.1.0
       linkify-it: 6.1.2
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 3.0.0
 
-  markdown-it@15.1.0:
+  markdown-it@15.2.0:
     dependencies:
-      argparse: 3.0.4
+      argparse: 3.0.5
       entities: 8.1.0
       linkify-it: 6.1.2
       mdurl: 2.1.0
