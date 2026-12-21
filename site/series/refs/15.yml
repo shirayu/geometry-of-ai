@@ -20,6 +20,20 @@ categories:
   - key: song2021
     note:
     - SDEに基づく統一的な定式化。VP-SDE、VE-SDE、確率フローODEを導入。
+  - key: lipman2023
+    note:
+    - Flow Matchingの原論文。[第9回](09.md)で扱った、ベクトル場を直接学習する枠組み。
+  - key: esser2024
+    note:
+    - Rectified Flowを基盤にしたTransformerによる画像生成。Flow系の枠組みの採用例。
+- title: 推論モデル
+  entries:
+  - key: openai2024o1
+    note:
+    - 思考の連鎖を使って推論するよう強化学習で訓練されたo1系列のシステムカード。[第10回](10.md)で扱った学習された推論の例。
+  - key: deepseek2025
+    note:
+    - 強化学習で推論行動が現れたと報告したDeepSeek-R1-ZeroとDeepSeek-R1。
 - title: Mixture of Experts
   entries:
   - key: fedus2022
