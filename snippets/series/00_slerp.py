@@ -34,4 +34,4 @@ lerp_norm_points = torch.stack([lerp_normalized(v0, v1, t) for t in ts])
 # 結果：
 # - slerp_points: 球面上の大円に沿った点列
 # - lerp_points: 球面を突き抜ける直線（中点でノルム≈0.71）
-# - lerp_norm_points: slerpとほぼ同じ（この場合）
+# - lerp_norm_points: slerpと同じ円弧上だが、進む速さが異なる（この場合、角度の差は最大約4°）

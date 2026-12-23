@@ -298,5 +298,5 @@
      font-size="13px"
      text-anchor="middle"
      fill="#495057"
-     id="text19">多様体 = 局所的には平坦、大域的には曲がった空間</text>
+     id="text19">球面 = 局所的には平坦に見え、大域的には曲がった多様体の例</text>
 </svg>
