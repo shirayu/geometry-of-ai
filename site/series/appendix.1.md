@@ -382,31 +382,13 @@ print(f"平均絶対誤差: {(weight - weight_approx).abs().mean():.6f}")
 
 ### 実用的なライブラリ（例）
 
-上のコードは概念を確かめるための最小実装であり、実務では既存のライブラリを使う。以下は代表的なライブラリの呼び出し方である。
+上のコードは概念を確かめるための最小実装であり、実務では既存のライブラリを使う。代表的なものを挙げる。
 
-<details>
-<summary>コード例: appendix1_quantization_libraries.py</summary>
-
-```appendix1_quantization_libraries.py
-# bitsandbytes（4-bit/8-bit量子化）
-import bitsandbytes as bnb
-from gptqmodel import GPTQModel
-
-in_features = 1024
-out_features = 1024
-
-# 実際に4-bitへ量子化されるのは、GPUへ移したとき
-linear_4bit = bnb.nn.Linear4bit(in_features, out_features)
-
-# GPTQModel（GPTQ量子化。開発が終了したAutoGPTQの後継）
-# 引数は、GPTQで量子化済みのモデルの名前かパス
-model = GPTQModel.load("model-gptq")
-
-# llama.cpp（GGUF形式、CPU推論）
-# コマンドライン: llama cli -m model.gguf -p "prompt"
-```
-
-</details>
+| ライブラリ | 用途 |
+| --- | --- |
+| [bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes) | PyTorchの線形層を8-bitまたは4-bitに量子化する |
+| [GPTQModel](https://github.com/ModelCloud/GPTQModel) | GPTQなどでLLMを量子化する。開発が終了したAutoGPTQの後継にあたる |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | GGUF形式の量子化済みモデルで推論する。CPUだけでも動く |
 
 ### 量子化前後の表現の可視化（注意付き）
 
