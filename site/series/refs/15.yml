@@ -80,6 +80,17 @@ categories:
   - key: chami2019
     note:
     - グラフニューラルネットワークの双曲空間への拡張。[第12回](12.md)で言及。
+- title: 表現の幾何
+  entries:
+  - key: park2024
+    note:
+    - 線形表現仮説を定式化し、表現空間の内積の選び方を論じた研究。
+  - key: engels2025
+    note:
+    - 曜日や月を表す円状の多次元特徴を、言語モデルの内部表現から見いだした研究。
+  - key: karkada2026
+    note:
+    - 表現の多様体の形を、言語の共起統計の対称性から説明する理論。
 - title: Topological Data Analysis
   entries:
   - key: carlsson2009
