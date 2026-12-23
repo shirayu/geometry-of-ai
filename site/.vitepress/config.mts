@@ -270,7 +270,7 @@ export default defineConfig({
                         text: '',
                         items: [
                             { text: '#1 かつての地図', link: '/series/01' },
-                            { text: '#2 ノルムの呪い', link: '/series/02' },
+                            { text: '#2 ノルムの曖昧さ', link: '/series/02' },
                             { text: '#3 プラネタリウムの建設', link: '/series/03' },
                         ],
                     },
