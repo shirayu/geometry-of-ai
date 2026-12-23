@@ -9,12 +9,9 @@ categories:
     - 顔認証における球面埋め込みの先駆的研究。
 - title: von Mises-Fisher分布
   entries:
-  - key: mardia2000
-    note:
-    - 方向統計学の標準的教科書。vMF分布を含む球面上の確率分布を体系的に扱う。
   - key: banerjee2005
     note:
-    - vMF分布を用いたクラスタリング。機械学習への応用。
+    - vMF分布を用いたクラスタリング。2.1節で、平均ベクトルを固定したときの球面上の最大エントロピー分布がvMF分布になることに触れている。
 - title: リーマン最適化
   entries:
   - key: bonnabel2013
