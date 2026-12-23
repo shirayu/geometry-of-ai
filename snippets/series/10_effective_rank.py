@@ -2,7 +2,7 @@ import numpy as np
 import torch
 
 
-def compute_effective_rank(embeddings, eps=1e-10, use_variance=False):
+def compute_effective_rank(embeddings, use_variance=False):
     """埋め込み行列の有効ランクを計算
 
     有効ランク = exp(entropy of normalized singular values)
@@ -10,11 +10,10 @@ def compute_effective_rank(embeddings, eps=1e-10, use_variance=False):
 
     Args:
         embeddings: 埋め込み行列 [n_samples, dim]
-        eps: 数値安定性のための小さな値
         use_variance: 特異値の二乗を使うかどうか
 
     Returns:
-        effective_rank: 有効ランク（スカラー）
+        effective_rank: 有効ランク（スカラー）。すべての埋め込みが同じ点なら0とする
         singular_values: 特異値の配列
     """
     # 中心化（平均を引く）
@@ -23,12 +22,17 @@ def compute_effective_rank(embeddings, eps=1e-10, use_variance=False):
     # SVD
     U, S, Vh = torch.linalg.svd(embeddings_centered, full_matrices=False)
 
-    # 特異値を正規化（確率分布に）
-    weights = S**2 if use_variance else S
-    S_normalized = weights / (weights.sum() + eps)
+    if S[0] == 0:
+        return 0.0, S.numpy()
 
-    # エントロピー計算（0を避けるためにeps追加）
-    entropy = -(S_normalized * torch.log(S_normalized + eps)).sum()
+    # 特異値を正規化（確率分布に）。最大値で割っておくと、全体のスケールに左右されない
+    weights = S / S[0]
+    if use_variance:
+        weights = weights**2
+    p = weights / weights.sum()
+
+    # エントロピー計算（entr(p) = -p log p で、p = 0 のときは0）
+    entropy = torch.special.entr(p).sum()
 
     # 有効ランク = exp(エントロピー)
     effective_rank = torch.exp(entropy)
@@ -50,8 +54,10 @@ def analyze_collapse(embeddings, threshold_ratio=0.9):
     eff_rank_variance, _ = compute_effective_rank(embeddings, use_variance=True)
 
     # 累積寄与率
-    total_variance = (singular_values**2).sum()
-    cumulative_ratio = np.cumsum(singular_values**2) / total_variance
+    if singular_values[0] == 0:
+        raise ValueError("すべての埋め込みが同じ点にあり、寄与率を計算できません")
+    variance = (singular_values / singular_values[0]) ** 2
+    cumulative_ratio = np.cumsum(variance) / variance.sum()
 
     # 閾値を超える最小の次元数
     dims_for_threshold = np.searchsorted(cumulative_ratio, threshold_ratio) + 1
