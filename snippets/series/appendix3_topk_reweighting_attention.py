@@ -1,5 +1,3 @@
-import time
-
 import torch
 
 
@@ -17,7 +15,6 @@ def topk_reweighting_attention(Q, K, V, k=10):
 
     注意：このコードは計算を省略していない（全スコアを計算している）。
     真の計算的剪定には、スコア計算自体をスキップする必要がある。
-    実行速度は標準実装と同等か、むしろ遅い可能性が高い。
     """
     d_k = Q.size(-1)
     scores = torch.matmul(Q, K.transpose(-2, -1)) / (d_k**0.5)  # ← 全計算（省略なし）
@@ -33,25 +30,17 @@ def topk_reweighting_attention(Q, K, V, k=10):
     return output
 
 
-# ベンチマーク（参考：速度比較は意味を持たない）
+# 使用例
+torch.manual_seed(0)
 batch_size, num_heads, seq_len, d_k = 2, 8, 512, 64
-Q = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
-K = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
-V = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
+Q = torch.randn(batch_size, num_heads, seq_len, d_k)
+K = torch.randn(batch_size, num_heads, seq_len, d_k)
+V = torch.randn(batch_size, num_heads, seq_len, d_k)
 
-# 標準Attention
-start = time.time()
-out1 = standard_attention(Q, K, V)
-torch.cuda.synchronize()
-time1 = time.time() - start
+out_dense = standard_attention(Q, K, V)
+out_topk = topk_reweighting_attention(Q, K, V, k=32)
+out_all = topk_reweighting_attention(Q, K, V, k=seq_len)
 
-# Top-K重み付け (k=32) - 教育目的実装
-start = time.time()
-out2 = topk_reweighting_attention(Q, K, V, k=32)
-torch.cuda.synchronize()
-time2 = time.time() - start
-
-print(f"Standard Attention: {time1:.4f}s")
-print(f"Top-K Reweighting (k=32, 教育実装): {time2:.4f}s")
-print("Note: 教育実装は標準実装と同等か、むしろ遅い可能性が高い")
-print("      真の高速化には専用カーネルが必要")
+print(f"残す接続の割合: {32 / seq_len:.1%}")
+print(f"標準Attentionとの相対誤差 (k=32): {(out_topk - out_dense).norm() / out_dense.norm():.2f}")
+print(f"kを系列長にすると一致: {torch.allclose(out_all, out_dense, atol=1e-5)}")

@@ -40,7 +40,7 @@
 
 | 測り方 | 何を測るか | 特性 | 深層学習での例 |
 | --- | --- | --- | --- |
-| **ユークリッド距離** | 2点間の直線距離 | 対称、三角不等式を満たす | Word2Vec（初期）、PCA |
+| **ユークリッド距離** | 2点間の直線距離 | 対称、三角不等式を満たす | PCA、k-means |
 | **内積（dot product）** | ベクトルの大きさと方向 | 対称 | Attention（scaled dot-product） |
 | **コサイン類似度** | ベクトルの方向の近さ | 対称、長さを無視 | 正規化された埋め込み（L2正規化後の内積） |
 | **KLダイバージェンス** | 分布の「隔たり」 | 非対称 | 損失関数、VAE |
@@ -89,7 +89,7 @@
 AIにとっての空間は、単なる物理的な「長さ」だけでなく、以下のような多層的な定規で構成されている：
 
 1. **配置の定規**：どこに点を置くか（対称的な距離・内積）
-2. **学習の定規**：どの方向に進むか（非対称なダイバージェンス）
+2. **学習の定規**：どの誤差を重く見るか（非対称なダイバージェンス）
 3. **感度の定規**：空間のどこが「硬い」か（フィッシャー情報行列）
 
 本Appendixでは、これら3つの視点から「物差し」を再考し、情報幾何学の中心概念を、数式を最小限に抑えつつ直感的に理解することを目指す。物理的な「長さ」から、情報的な「量」へと測る対象を広げることがその目標である。距離を測ることは、単に「どれだけ離れているか」を知るだけでなく、「どう変化するか」「どこが重要か」を知ることでもある。
@@ -180,19 +180,19 @@ $$d(\mathbf{u}, \mathbf{v}) = \text{arcosh}\left(1 + 2\frac{\|\mathbf{u} - \math
 | 空間 | 曲率 | 距離の特徴 | 適した構造 | 深層学習での例 |
 | --- | --- | --- | --- | --- |
 | **ユークリッド** | 0 | 一様 | 特定の構造なし | PCA、初期のWord2Vec |
-| **球面** | 正 | 中心への回帰性 | 方向の多様性 | 正規化埋め込み（[第3回](03.md)） |
+| **球面** | 正 | 有限（最も遠いのは反対側の点） | 方向の多様性 | 正規化埋め込み（[第3回](03.md)） |
 | **双曲** | 負 | 外に向かって拡張 | 階層・木構造 | Poincaré Embedding（[第12回](12.md)） |
 
 > [!IMPORTANT]
-> **静的な配置としての距離**：これらの距離（内積、コサイン類似度、双曲距離）はすべて **対称的** である。つまり、点Aから点Bへの距離と、点Bから点Aへの距離が等しい。これらは「どこに配置するか」を決める静的な地図（Static Map）のための定規である。しかし、学習（パラメータ更新）の方向性を決めるには、非対称な尺度が必要になる。
+> **共通点は対称性**：これらの尺度（内積、コサイン類似度、双曲距離）はすべて **対称的** である。つまり、点Aと点Bを入れ替えても値は変わらない。このうち距離の公理を満たすのは双曲距離だけであり、内積とコサイン類似度は、値が大きいほど近いとみなす類似度である。次に扱うKLダイバージェンスでは、二つの引数の役割が異なる。
 
-## 非対称な尺度（ダイバージェンス）：学習の向きを決める
+## 非対称な尺度（ダイバージェンス）：重く見る誤差を選ぶ
 
-### 距離では学習の方向が見えない
+### 二つの分布の役割が違うとき
 
-内積もコサイン類似度も双曲距離も、AとBの隔たりはBとAの隔たりと等しい。この対称性は、配置を決めるだけなら十分だった。しかし、**どちらからどちらに向かうべきか**という方向性は、この枠組みでは表現できない。
+対称な尺度でも学習はできる。たとえば二乗誤差は対称だが、モデルのパラメータで微分すれば更新の向きが定まる。更新の向きを決めるのは損失の勾配であり、尺度の非対称性ではない。
 
-学習とは、モデルの分布 $Q$ を真の分布 $P$ に **近づける** プロセスである。この「近づく」という方向性を表現するには、非対称な尺度が必要だ。
+非対称な尺度が役立つのは、二つの分布の役割が違うときである。真の分布 $P$ をモデル $Q$ で近似する場合、「 $P$ でよく起きることを $Q$ が見落とす」誤りと、「 $P$ ではほとんど起きないことを $Q$ が生み出す」誤りは性質が異なる。KLダイバージェンスでは、引数の順序によって、どちらの誤りを重く罰するかが変わる。
 
 ### KLダイバージェンス：分布の非対称な隔たり
 
@@ -242,11 +242,11 @@ print(f"非対称性: {abs(kl_pq - kl_qp):.4f}")
 ```
 
 > [!NOTE]
-> **PyTorchの実装**：PyTorchの `F.kl_div` は内部で対数を取るため、引数の順序に注意が必要。`F.kl_div(Q.log(), P, reduction='sum')` は $D_{\text{KL}}(P \| Q)$ を計算する。
+> **PyTorchの実装**：PyTorchの `F.kl_div` は、第1引数にモデルの**対数確率**、第2引数に基準の分布の確率を取る。数式と引数の順序が逆なので注意が必要である。`F.kl_div(Q.log(), P, reduction='sum')` は $D_{\text{KL}}(P \| Q)$ を計算する。
 
-### 非対称性が学習の向きを決める
+### 非対称性が重視する誤差を決める
 
-この非対称なKLダイバージェンスが損失関数となり、学習（パラメータ更新）の方向を決める。
+モデルが $P$ を完全に表せるなら、どちらの向きのKLも $Q = P$ で最小になる。表せないときは、選ばれる近似が向きによって異なる。
 
 例えば、クロスエントロピー損失は、KLダイバージェンスと密接に関連している（[Bishop, 2006](#ref-bishop2006)）：
 
@@ -258,16 +258,16 @@ $$\mathcal{L} _{\text{CE}} = -\sum _x P(x) \log Q(x) = D _{\text{KL}}(P \| Q) + 
 | --- | --- | --- | --- |
 | **距離（内積・コサイン）** | 対称 | 配置の決定 | [第6回](06.md)（Attention） |
 | **双曲距離** | 対称 | 階層構造の表現 | [第12回](12.md) |
-| **KLダイバージェンス** | 非対称 | 学習の駆動 | [第4回](04.md)（Softmax） |
+| **KLダイバージェンス** | 非対称 | 学習の損失 | [第4回](04.md)（Softmax） |
 
 > [!IMPORTANT]
-> **[第4回](04.md)との接続**：[第4回](04.md)で扱ったSoftmax/Cross-Entropyの幾何学的意味は、この非対称なKLダイバージェンスにある。モデルの分布を真の分布に近づける向きが、学習の勾配となる。対称的な距離では、この向きが定義できない。
+> **[第4回](04.md)との接続**：[第4回](04.md)で扱ったCross-Entropy損失は、 $P$ のエントロピーという定数を除けば、Forward KLである。真の分布で確率が高いクラスに、モデルが低い確率を割り当てると、大きな罰を受ける。
 
 ## 計量としてのフィッシャー情報：空間の感度を測る
 
 ### 「局所と大局」の比喩とその限界
 
-配置を決める定規と、学習の方向を決める定規を扱った。残るのは、空間そのものの「硬さ」を測る定規である。その前に、比喩の適用範囲を確認する。
+配置を決める定規と、分布のずれを測る定規を扱った。残るのは、空間そのものの「硬さ」を測る定規である。その前に、比喩の適用範囲を確認する。
 
 情報幾何学を説明する際、しばしば「局所的な構造」と「大局的な構造」という比喩が用いられる。この比喩は、空間の性質を理解する手がかりとして有用である。しかし、この比喩自体が局所的にしか成立しないことに注意が必要だ。
 
@@ -305,8 +305,8 @@ $$D_{\text{KL}}(p_\theta \| p_{\theta+d\theta}) \approx \frac{1}{2} d\theta^\top
 
 フィッシャー情報行列を直感的に理解するための比喩として、**「情報密度の地形」** がある：
 
-- **情報密度が高い場所（ジャングル）**：パラメータを少し動かすと、分布が大きく変化する領域。学習が難しく、慎重な更新が必要。
-- **情報密度が低い場所（砂漠）**：パラメータを大きく動かしても、分布があまり変わらない領域。学習が容易で、大胆な更新が可能。
+- **情報密度が高い場所（ジャングル）**：パラメータを少し動かすと、分布が大きく変化する領域。同じ更新幅でも影響が大きいため、小さな更新が適する。
+- **情報密度が低い場所（砂漠）**：パラメータを大きく動かしても、分布があまり変わらない領域。分布を変えるには、大きな更新が必要になる。
 
 > [!NOTE]
 > **メタファーの限界**：「ジャングルと砂漠」は教育的比喩であり、厳密には「パラメータに対する予測分布の感度」を表す。実際の統計多様体の幾何は、この比喩よりも複雑である。
@@ -334,7 +334,7 @@ $$F = \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\\\ 0 & \frac{2}{\sigma^2} \end{pm
   
 - $\kappa$ が小さい（低確信度）場合：分布はボヤけている。中心 $\boldsymbol{\mu}$ を多少ズラしても、確率密度はあまり変わらない。つまり**感度（フィッシャー情報量）が低い**。パラメータ空間のこの領域は「砂漠」であり、大胆な更新が可能な、情報密度の低い場所である。
 
-このように、分布の「形（ $\kappa$ ）」によって、パラメータを動かしたときの影響度（距離感）が変わる。これが **「空間が歪んでいる」ことの具体的な中身** である。
+このように、分布の「形（ $\kappa$ ）」によって、パラメータを動かしたときの影響度（距離感）が変わる。つまり、**物差しが場所によって変わる**。ただし、これだけで空間が曲がっているとは言えない。平らな平面でも、極座標で書けば計量は場所によって変わる。曲がっているかどうかは、座標の選び方によらない曲率で判断する。
 
 正規分布の場合と同様、vMF分布でも：
 
@@ -352,7 +352,7 @@ $$F_{\boldsymbol{\mu}\boldsymbol{\mu}} \propto \kappa \quad \text{（ $\kappa$ �
 
 ### 自然勾配法：曲がった空間での最適化
 
-通常の勾配降下法は、パラメータ空間を **平坦なユークリッド空間** として扱う。しかし、統計多様体は一般に曲がっている。
+通常の勾配降下法は、パラメータ空間を **平坦なユークリッド空間** として扱う。しかし、統計多様体の計量は場所と方向によって異なる。
 
 **自然勾配法（Natural Gradient Descent）** は、フィッシャー情報行列を計量として用いることで、曲がった空間での最急降下方向を計算する（[Amari, 1998](#ref-amari1998)）：
 
@@ -379,7 +379,7 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 
 **通常の勾配法**は、「パラメータの数値（ $\boldsymbol{\mu}$ や $\kappa$ という座標）をどれだけ変えるか」を基準にする。地図上で同じ長さの移動は、同じ大きさの変化とみなされる。
 
-**自然勾配法**は、「表現空間での分布の形（霧）がどれだけ変わるか」を基準にする。つまり、KLダイバージェンスの意味で一定の変化量を実現するように、パラメータの更新幅を調整する。
+**自然勾配法**は、「表現空間での分布の形（霧）がどれだけ変わるか」を基準にする。つまり、KLダイバージェンスで測った変化量が同じ更新のうち、損失を最も減らす向きを選ぶ。
 
 これにより：
 
@@ -394,11 +394,11 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 | **パラメータ化への依存** | あり（座標系に依存） | なし（座標不変） |
 | **空間の扱い** | 平坦と仮定 | 曲がりを考慮 |
 | **[第7回](07.md)との関係** | 「座標を動かす」 | 「霧を動かす」 |
-| **収束速度** | 情報密度の高い場所で遅い | 情報幾何の意味で合理的（条件により改善） |
+| **収束速度** | 方向による感度の差が大きいと遅くなりやすい | 感度の差を補正する（条件により改善） |
 | **計算コスト** | 低い | 高い（ $F^{-1}$ の計算） |
 
 > [!TIP]
-> **AdamやRMSpropとの類似性**：Adamなどの適応的学習率手法は、各パラメータに対して異なる学習率を使う。これは、暗黙的に「空間の歪み」を補正していると解釈できる。完全なフィッシャー情報行列を使わないが、対角成分（座標ごとの感度）を近似的に考慮している。理想的には真のフィッシャー計量を使いたいが、計算コストとの兼ね合いで対角近似やK-FACなどの近似手法が実用化されている。
+> **AdamやRMSpropとの類似性**：Adamなどの適応的学習率手法は、各パラメータに対して異なる学習率を使う。これは、暗黙的に「空間の歪み」を補正していると解釈できる。完全なフィッシャー情報行列を使わず、勾配の二乗の移動平均から座標ごとの大きさを見積もる。ただし、その平方根で割るため、フィッシャー情報行列の対角成分の逆数を掛ける更新とは一致しない。理想的には真のフィッシャー計量を使いたいが、計算コストとの兼ね合いで対角近似やK-FACなどの近似手法が実用化されている。
 
 ### 実装上の課題
 
@@ -409,7 +409,7 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 
 このため、実用的には以下の近似手法が用いられる：
 
-- **K-FAC（Kronecker-Factored Approximate Curvature）**（[Martens & Grosse, 2015](#ref-martens2015)）：行列をブロック対角化し、各ブロックをKronecker積で近似
+- **K-FAC（Kronecker-Factored Approximate Curvature）**（[Martens & Grosse, 2015](#ref-martens2015)）：行列を層ごとのブロックに分け、各ブロックをKronecker積で近似する。逆行列は、ブロック対角またはブロック三重対角と仮定して計算する
 - **対角近似**：行列の対角成分のみを使用（Adam等と類似）
 
 ### AttentionとMoEとの比喩的対応
@@ -419,8 +419,8 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 
 Attention機構やMoE（Mixture of Experts）は、計算資源を動的に配分する仕組みである。これを「情報密度」との比喩的対応で理解することができる：
 
-- **Attention**：情報密度（内積による類似度）の高いTokenに重みを置く
-- **MoE**（[Shazeer et al., 2017](#ref-shazeer2017)）：情報密度（入力の特徴）に応じて、適切なExpertに計算を振り分ける
+- **Attention**：Queryとの類似度（内積）が高いTokenに重みを置く
+- **MoE**（[Shazeer et al., 2017](#ref-shazeer2017)）：入力の特徴に応じて、適切なExpertに計算を振り分ける
 
 ただし、因果関係は双方向的である：
 
@@ -439,7 +439,7 @@ Attention機構やMoE（Mixture of Experts）は、計算資源を動的に配�
 | **内積（dot product）** | ベクトルの大きさと方向の積 | Attention（scaled dot-product）の基礎 |
 | **コサイン類似度** | 正規化後の内積（方向のみ） | 正規化埋め込み、Cosine Attention |
 | **双曲距離** | 負曲率空間での距離 | 階層構造の表現（[第12回](12.md)） |
-| **KLダイバージェンス** | 分布の非対称な隔たり | 損失関数、学習の駆動 |
+| **KLダイバージェンス** | 分布の非対称な隔たり | 損失関数（引数の順序で、重く見る誤差が変わる） |
 | **フィッシャー情報行列** | パラメータ空間の計量 | 自然勾配法、空間の感度 |
 | **自然勾配法** | 曲がった空間での最適化 | 効率的な学習（理論上） |
 
@@ -647,61 +647,45 @@ for sigma in sigmas:
 ```appendix4_natural_vs_standard.py
 import matplotlib.pyplot as plt
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
-
-# 簡単な2パラメータのロジスティック回帰
-class SimpleLogistic(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.w = nn.Parameter(torch.tensor([0.0, 0.0]))
-
-    def forward(self, x):
-        return torch.sigmoid(x @ self.w)
-
-
-# データ生成（線形分離可能）
+# データ生成: 特徴のスケールに差をつけ、ラベルは確率的に決める
 torch.manual_seed(42)
-X = torch.randn(100, 2)
-y = (X[:, 0] + X[:, 1] > 0).float()
+X = torch.randn(500, 2) * torch.tensor([3.0, 0.3])
+w_true = torch.tensor([0.5, 2.0])
+y = torch.bernoulli(torch.sigmoid(X @ w_true))
 
-# 通常の勾配降下
-model_sgd = SimpleLogistic()
-optimizer_sgd = torch.optim.SGD(model_sgd.parameters(), lr=0.1)
-losses_sgd = []
 
-for _ in range(100):
-    optimizer_sgd.zero_grad()
-    pred = model_sgd(X)
-    loss = F.binary_cross_entropy(pred, y)
-    loss.backward()
-    optimizer_sgd.step()
-    losses_sgd.append(loss.item())
+def train(natural, lr, steps=100):
+    """2パラメータのロジスティック回帰を学習し、損失の推移を返す"""
+    w = torch.zeros(2)
+    losses = [F.binary_cross_entropy_with_logits(X @ w, y).item()]  # 更新前の損失
+    for _ in range(steps):
+        p = torch.sigmoid(X @ w)
+        grad = X.T @ (p - y) / len(y)
+        if natural:
+            # フィッシャー情報行列: F = E[p(1-p) x x^T]
+            fisher = (X * (p * (1 - p)).unsqueeze(1)).T @ X / len(y)
+            grad = torch.linalg.solve(fisher, grad)
+        w = w - lr * grad
+        losses.append(F.binary_cross_entropy_with_logits(X @ w, y).item())
+    return losses, w
 
-# 適応的前処理（Adamで近似的に）
-model_adam = SimpleLogistic()
-optimizer_adam = torch.optim.Adam(model_adam.parameters(), lr=0.1)
-losses_adam = []
 
-for _ in range(100):
-    optimizer_adam.zero_grad()
-    pred = model_adam(X)
-    loss = F.binary_cross_entropy(pred, y)
-    loss.backward()
-    optimizer_adam.step()
-    losses_adam.append(loss.item())
+losses_gd, w_gd = train(natural=False, lr=0.1)
+losses_ng, w_ng = train(natural=True, lr=0.1)
+print(f"通常の勾配: loss={losses_gd[-1]:.4f}, w={w_gd.tolist()}")
+print(f"自然勾配:   loss={losses_ng[-1]:.4f}, w={w_ng.tolist()}")
 
 # 可視化
 plt.figure(figsize=(10, 6))
-plt.plot(losses_sgd, label="SGD (Standard Gradient)", linewidth=2)
-plt.plot(losses_adam, label="Adam (Adaptive Preconditioning)", linewidth=2)
+plt.plot(losses_gd, label="Standard Gradient", linewidth=2)
+plt.plot(losses_ng, label="Natural Gradient", linewidth=2)
 plt.xlabel("Iteration")
 plt.ylabel("Loss")
-plt.title("Convergence: Standard Gradient vs Adaptive Preconditioning")
+plt.title("Convergence: Standard vs Natural Gradient")
 plt.legend()
 plt.grid(True, alpha=0.3)
-plt.yscale("log")
 plt.savefig("gradient_comparison.png", dpi=150, bbox_inches="tight")
 print("収束の比較を gradient_comparison.png に保存")
 ```
@@ -709,7 +693,7 @@ print("収束の比較を gradient_comparison.png に保存")
 </details>
 
 > [!NOTE]
-> 上記の例では、Adamを適応的前処理（座標ごとのスケーリング）として扱っている。これは特定条件下で自然勾配的な効果を持つことがあるが、厳密には自然勾配法（Fisher計量に基づく最適化）とは異なる。真の自然勾配法を実装するには、K-FACなどの専用手法が必要。
+> この例では、特徴のスケールに10倍の差をつけ、方向によって感度が大きく異なる状況を作っている。パラメータが2個なので、フィッシャー情報行列を直接計算して逆行列を掛けられる。大規模なモデルではこの計算が難しいため、K-FACなどの近似を使う。
 
 ## 参考文献
 
@@ -753,7 +737,7 @@ print("収束の比較を gradient_comparison.png に保存")
 - Amari, S. (2016). *Information Geometry and Its Applications*. Applied Mathematical Sciences, Vol. 194. Springer Japan. DOI: [10.1007/978-4-431-55978-8](https://doi.org/10.1007/978-4-431-55978-8)
     - 本文「情報幾何学（基礎）」にも掲載。双対接続（ $\alpha$ -接続）、Amari–Chentsovテンソル、ダイバージェンス幾何など、KLの非対称性の幾何化に関する標準的な枠組みを提供。フィンスラー節のNOTEで言及した内容の数学的基盤。
 - <a id="ref-greydanus2019"></a>Greydanus, S., Dzamba, M., & Yosinski, J. (2019). Hamiltonian Neural Networks. *NeurIPS 2019*. arXiv: [1906.01563](https://arxiv.org/abs/1906.01563)
-    - ハミルトン系の構造をニューラルネットワークに組み込んだHNNの提案。シンプレクティック積分器との組み合わせによりエネルギードリフトを構造的に抑制する。
+    - ハミルトン系の構造をニューラルネットワークに組み込んだHNNの提案。学習したハミルトニアンから運動方程式を導き、エネルギーにあたる量を保存させる。
 - <a id="ref-chen2020"></a>Chen, Z., Zhang, J., Arjovsky, M., & Bottou, L. (2020). Symplectic Recurrent Neural Networks. *ICLR 2020*. arXiv: [1909.13334](https://arxiv.org/abs/1909.13334)
     - シンプレクティック積分器をリカレントネットワークに導入し、長期安定性を実現。
 

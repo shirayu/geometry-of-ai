@@ -30,7 +30,7 @@ categories:
   entries:
   - key: hubara2018
     note:
-    - 低精度重みと活性化での量子化ニューラルネットワークの学習手法。STE（直線推定量）の理論的基礎。
+    - 低精度重みと活性化での量子化ニューラルネットワークの学習手法。勾配の計算にSTE（Straight-Through Estimator）を使う。
   - key: banner2019
     note:
     - 4ビットPTQの効率的な手法。クリッピング閾値の最適化を含む。

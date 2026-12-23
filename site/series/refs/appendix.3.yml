@@ -22,13 +22,13 @@ categories:
     - 細粒度Expert + 共有Expertの設計。
   - key: kudugunta2021
     note:
-    - Expert間の類似度に関する実験的観察。
+    - タスク単位でExpertを選ぶMoE。言語ごとのExpertの選ばれ方を分析。
   - key: zhou2022
     note:
     - Expert Choice Routing（ExpertがトークンをTop-K選択）の提案。ルーティング崩壊への対策の一つ。
   - key: he2024
     note:
-    - 補助損失なしでも負荷分散を実現する手法の提案。Load Balancing Lossの代替アプローチの研究例。
+    - 補助損失を使わず、Expertごとのバイアスの調整で負荷を分散する手法の提案。
 - title: 効率化手法
   entries:
   - key: hu2021
