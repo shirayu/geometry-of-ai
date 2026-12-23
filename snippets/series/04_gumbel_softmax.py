@@ -11,7 +11,7 @@ def gumbel_softmax(logits, temperature=1.0, hard=False):
         hard: Trueなら順伝播でone-hot、逆伝播でソフト勾配（STE）
 
     Returns:
-        サンプリングされた確率ベクトル
+        サンプリングされたベクトル（hard=Trueではone-hot）
     """
     # PyTorchの組み込み関数を使用
     return F.gumbel_softmax(logits, tau=temperature, hard=hard)
@@ -26,7 +26,7 @@ print("Soft sample:", soft_sample)
 
 # ハードサンプリング（STE）
 hard_sample = gumbel_softmax(logits, temperature=0.5, hard=True)
-print("Hard sample:", hard_sample)  # one-hotに近い
+print("Hard sample:", hard_sample)  # one-hot
 
 # 温度による変化を可視化
 temperatures = [0.1, 0.5, 1.0, 2.0, 5.0]
