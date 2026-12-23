@@ -19,10 +19,10 @@ categories:
   entries:
   - key: song2021denoising
     note:
-    - DDIMの原論文。確率フローODEに基づく高速サンプリング。
+    - DDIMの原論文。決定論的な生成を含むサンプリング手法とODEとの関係を示す。
   - key: lu2022
     note:
-    - 高速ODEソルバー。10～20ステップでの高品質サンプリング。
+    - 高速ODEソルバー。モデル評価10～20回での生成結果を報告。
 - title: Flow Matching
   entries:
   - key: lipman2023
