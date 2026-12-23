@@ -23,24 +23,20 @@ class GroupedQueryAttention(nn.Module):
     def forward(self, x):
         batch_size, seq_len, _ = x.shape
 
-        # Q: [batch, seq_len, num_query_heads, d_k]
+        # Q: [batch, num_query_heads, seq_len, d_k]
         Q = self.W_q(x).view(batch_size, seq_len, self.num_query_heads, self.d_k).transpose(1, 2)
 
-        # K, V: [batch, seq_len, num_kv_heads, d_k]
+        # K, V: [batch, num_kv_heads, seq_len, d_k]
         K = self.W_k(x).view(batch_size, seq_len, self.num_kv_heads, self.d_k).transpose(1, 2)
         V = self.W_v(x).view(batch_size, seq_len, self.num_kv_heads, self.d_k).transpose(1, 2)
 
-        # K, Vを各グループで共有するため、repeatで拡張
-        # [batch, num_kv_heads, seq_len, d_k] -> [batch, num_query_heads, seq_len, d_k]
+        # 同じ Key の配置を、グループ内の複数の Query が参照する
         K = K.repeat_interleave(self.group_size, dim=1)
         V = V.repeat_interleave(self.group_size, dim=1)
 
-        # 通常のAttention
-        scores = torch.matmul(Q, K.transpose(-2, -1)) / (self.d_k**0.5)
-        attention_weights = F.softmax(scores, dim=-1)
-        output = torch.matmul(attention_weights, V)
+        # 各位置は自分より後を参照しない
+        output = F.scaled_dot_product_attention(Q, K, V, is_causal=True)
 
-        # ヘッドを結合
         output = output.transpose(1, 2).contiguous().view(batch_size, seq_len, -1)
         return self.W_o(output)
 
@@ -50,4 +46,4 @@ gqa = GroupedQueryAttention(d_model=512, num_query_heads=8, num_kv_heads=2)
 x = torch.randn(2, 10, 512)
 out = gqa(x)
 print(f"GQA output shape: {out.shape}")
-print(f"Parameters saved: ~{(1 - 2 / 8) * 100:.1f}% (for K,V)")
+print(f"KV cache reduction: {1 - 2 / 8:.0%}")

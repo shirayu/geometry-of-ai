@@ -10,7 +10,8 @@
 標準Attentionが入力ごとに変えるのは、計算の有無ではなくトークン間の情報流を表す重みである。
 一方、Sparse Attentionは固定マスクまたは入力依存の選択によって一部の接続だけを計算し、Mixture of Experts（MoE）とMixture of Depths（MoD）は入力に応じてExpertや層を選ぶ。
 後二者と入力依存型Sparse Attentionでは、計算経路そのものが動的に変わりうる。
-本Appendixではこの動的ルーティングを主題としつつ、静的な構造制約であるGQA、学習パラメータを制限するLoRA、メモリI/Oを最適化するFlashAttentionを対照例として分類する。
+本Appendixではこの動的ルーティングを主題としつつ、学習パラメータを静的に制限するLoRAを対照例として分類する。
+GQA、FlashAttention、KVキャッシュなど推論を速くする手法は、[Appendix 7](appendix.7.md)で扱う。
 
 前提として、[第1回](01.md)（従来手法の静的な計算経路）と[第6回](06.md)（Attention機構）の内容に触れる。
 
@@ -22,10 +23,9 @@
     - **情報的剪定（重み付けによる寄与の調整）**：標準Attentionはこちら。計算自体はO(n²)で密に行われるが、Softmaxによって一部の接続の重みが小さくなる。
     - **計算的剪定（計算自体の省略）**：Sparse Attention（Top-K Attention等）やMoEはこちら。実際に計算を省く。
   この区別は重要であり、混同すると誤解を招く。
-- **効率化手法の分類**：計算的剪定に当たるのはSparse Attention、MoE、MoDである。ただし、Local Attentionや固定Block-sparse Attentionのマスクは静的であり、入力依存とは限らない。GQAとLoRAは静的な制約であり、FlashAttentionは同じAttentionを正確に計算するI/O最適化である。
+- **効率化手法の分類**：計算的剪定に当たるのはSparse Attention、MoE、MoDである。ただし、Local Attentionや固定Block-sparse Attentionのマスクは静的であり、入力依存とは限らない。LoRAは静的な制約である。
 - **スパース性の「必然」について**：「高次元→スパース化が必然→性能向上」という流れは、**特定の条件下**（無関係な次元が多い、ノイズが独立、表現が過剰次元など）での傾向であり、普遍的な法則ではない。Dense表現が有利な局面（タスクが全次元の微細な相関を要求する、スパース化によるルーティング崩壊など）も存在する。
 - MoEの各Expertが「直交部分空間を担当」するという記述は理想化された仮説であり、実際の学習済みモデルでは部分的な重なりや共有専門性が観察される。完全な直交分離が常に達成されるわけではない。
-- FlashAttentionの「幾何学的適合」という表現は比喩である。実体はHBM↔SRAM間のI/O削減と再計算戦略の組合せであり、厳密には計算複雑性とメモリアクセスパターンの最適化問題である。
 - 「抽象化」と「剪定」の関係は哲学的考察を含む。認知科学や情報理論との接続は研究途上である。
 
 ## 導入：静的な地図から動的な回路へ
@@ -386,76 +386,11 @@ $d$ が大きく $k$ が固定なら、SNRは悪化する傾向がある。し�
 > [!IMPORTANT]
 > **スパース化の位置づけ**：本資料の議論は「高次元空間でスパース化が有効となる**条件**を理解する」ことが目的であり、「スパース化が常に優れている」という主張ではない。Dense vs Sparseの選択は、データ、タスク、モデル、計算資源などの文脈に依存する。
 
-## 効率化技術の体系化（GQA, LoRA, MoD）
+## 効率化技術の体系化（LoRA, MoD）
 
 AttentionとMoE以外にも、Transformerを効率化する手法は多数ある。
 ただし、すべてを「動的剪定」という一つの軸にまとめることはできない。
-ここでは、静的な共有、更新空間の制約、入力依存のルーティングを区別して整理する。
-
-### GQA (Grouped-Query Attention)：視点の冗長性削減
-
-Multi-head Attentionでは、各ヘッドが独立した $Q, K, V$ を持つ。この設計は標準的である。ただし、すべてのヘッドが完全に独立な情報を捉えているとは限らない。
-
-**GQA**（[Ainslie et al., 2023](#ref-ainslie2023)）は、複数のQueryヘッドで**同じKeyとValueを共有**する設計である。
-
-```txt
-標準Multi-head Attention:
-Head1: Q1, K1, V1
-Head2: Q2, K2, V2
-Head3: Q3, K3, V3
-Head4: Q4, K4, V4
-
-GQA (グループサイズ2):
-Group1: Q1, Q2 → 共有 K1, V1
-Group2: Q3, Q4 → 共有 K2, V2
-```
-
-幾何学的には、これは複数のQueryヘッドに対してKey-Valueの射影を共有する、**ヘッド軸の静的な構造制約**である。
-各Key-Valueヘッドの次元を縮める操作ではなく、異なるKey-Value表現の個数を減らす操作である。
-
-#### 実務上の最大のメリット：KVキャッシュの削減
-
-幾何学的解釈に加えて、GQAの**実装上の最大のメリット**は、推論時の**KVキャッシュのメモリ削減**にある。
-
-**KVキャッシュとは**：
-自己回帰的な生成（テキスト生成等）では、各ステップで過去のトークンのKey/Valueを再利用する。これを「KVキャッシュ」として保存することで、計算を省略する。
-
-```txt
-生成プロセス（例：文章生成）:
-ステップ1: "The" → K1, V1 をキャッシュ
-ステップ2: "The cat" → K1,V1を再利用、K2,V2を追加
-ステップ3: "The cat sat" → K1,V1,K2,V2を再利用、K3,V3を追加
-...
-シーケンス長が長くなると、キャッシュサイズが線形増加
-```
-
-**問題点（Memory Wall - 容量と帯域の制約）**：
-
-- 長いシーケンス（数千～数万トークン）では、KVキャッシュが**数GB～数十GB**に達する
-- GPUのHBM容量を圧迫し、バッチサイズを制限（スループット低下）
-- これは**Memory Wall**と呼ばれる問題の一側面であり、特に推論時の**メモリ容量制約**と**メモリ帯域制約**の両面から性能ボトルネックとなる
-    - **容量制約**：KVキャッシュが大きすぎてHBMに載らない、またはバッチサイズを小さくせざるを得ない
-    - **帯域制約**：HBMへのアクセス速度が計算速度に追いつかない（FlashAttentionが主に対処する問題）
-
-**GQAの効果**：
-標準Multi-head Attention（8ヘッド）では、各ヘッドがK,Vを持つため、キャッシュサイズは $8 \times d$ に比例。
-
-GQA（8 QueryヘッドをKVヘッド2つで共有）では、キャッシュサイズは $2 \times d$ に比例。
-
-$$\text{KVキャッシュ削減率} = 1 - \frac{2}{8} = 75\%$$
-
-この削減により：
-
-- 同じメモリ容量で**より長いシーケンス**を処理可能
-- または、**バッチサイズを拡大**してスループット向上
-
-> [!NOTE]
-> **FlashAttentionとの一貫性**：GQAのメモリ削減は、FlashAttentionのI/O削減と同じ「メモリ階層の制約」という文脈にある。ただし、対処する側面が異なる：
->
-> - **FlashAttention**：計算時のHBM↔SRAM間I/O削減（**帯域制約**への対処）
-> - **GQA**：推論時のHBM使用量削減（**容量制約**への対処）
->
-> 両者は相補的であり、併用することで推論効率を大きく改善できる。
+ここでは、更新空間の制約と入力依存のルーティングを区別して整理する。
 
 ### LoRA (Low-Rank Adaptation)：更新ランクの削減
 
@@ -470,7 +405,7 @@ $$W' = W + BA, \quad B \in \mathbb{R}^{d \times r}, A \in \mathbb{R}^{r \times d
 
 ### MoD (Mixture of Depths)：深さ方向の剪定
 
-GQAとLoRAは、どちらも設計時・学習時に定める静的な制約である。
+LoRAは、学習時に定める静的な制約である。
 これに対して、**MoD**（[Raposo et al., 2024](#ref-raposo2024)）は、MoEと同様に入力依存のルーティングを行い、各トークンが通過する**層の数を動的に変える**設計である。
 
 ```txt
@@ -498,79 +433,10 @@ Token3: L1 → skip → skip → L4 （L2, L3をスキップ）
 | **標準Attention** | 情報流の重み付け | なし | 削減なし（Dense計算） |
 | **Sparse Attention** | 接続の選択 | 設計による | Attention計算 |
 | **MoE** | Expertのルーティング | あり | トークン当たりのパラメータ計算 |
-| **GQA** | Key-Valueヘッドの共有 | なし | KVキャッシュとメモリ帯域 |
 | **LoRA** | 更新の低ランク制約 | なし | 学習パラメータと学習時メモリ |
 | **MoD** | 層のルーティング | あり | トークン当たりの層計算 |
 
-共通するのは効率化という目的であり、計算経路、表現共有、学習自由度、メモリ使用量のどれを変えるかは手法ごとに異なる。
-
-## FlashAttention：メモリI/O最適化としての設計
-
-FlashAttentionは、ここまで見てきた「情報的剪定」「計算的剪定」とは異なる種類の効率化である。Attention自体の計算量やパラメータを削るのではなく、**同じ計算をどこで実行するか**（GPUメモリ階層のどの層で処理するか）を最適化する。動的剪定の主題からは外れるが、「幾何学的に整った設計が、必ずしも物理的な実行効率に直結しない」という対比を示す例として触れる。
-
-### GPUメモリ階層という制約
-
-ここまでの剪定は、どれも数理的な表現空間の中で完結していた。しかし、その計算は最終的に、どこかの物理的なチップの上で実行される。数式上の設計とは別に、チップ側にも実行上の制約がある。
-
-現代のGPUは、階層的なメモリ構造を持つ：
-
-```txt
-メモリ階層（上に行くほど高速かつ小容量）:
-*数値はGPU世代による代表例
-
-┌─────────────────┐
-│ レジスタ (Registers)         │ ～ KB級, 超高速
-├─────────────────┤
-│ SRAM (Shared Memory/L1キャッシュ) │ 数十～数百KB, 高速（オンチップ）
-├─────────────────┤
-│ HBM (High Bandwidth Memory)    │ ～ 数十GB, 低速（オンチップではない外部メモリ）
-└─────────────────┘
-```
-
-標準Attentionは巨大な行列（シーケンス長 $n$ で $n \times n$ ）を扱うため、通常HBMに格納される。しかし、HBM↔SRAM間のデータ転送（I/O）が計算時間のボトルネックとなる。計算量そのものを減らしても、I/Oがボトルネックのままなら速くならない。
-
-### FlashAttentionの仕組み：I/O削減と再計算戦略
-
-**FlashAttention**（[Dao et al., 2022](#ref-dao2022)）は、このI/Oのボトルネックの削減を狙う。以下の**複数の技術の組合せ**である：
-
-1. **タイリング（ブロック分割）**：行列を小さなタイル（ブロック）に分割し、各タイルをSRAMに載せて高速計算
-2. **オンラインSoftmax**：Softmaxの計算を段階的に更新することで、全行列を一度にメモリに載せる必要を回避
-3. **再計算（Recomputation）**：Backward時にAttention行列を保存せず再計算することで、Forward時のメモリ保存を削減
-
-これらにより、HBM↔SRAM間のI/O回数を大きく削減する。
-
-```txt
-通常のAttention:
-1. Q, K, V を HBM から読み込み
-2. Q @ K^T を計算 → HBM に保存（巨大）
-3. Softmax を計算 → HBM に保存
-4. Attention @ V を計算
-→ HBM への読み書きが多い（遅い）
-
-FlashAttention:
-1. Q, K, V を小さなタイルに分割
-2. 各タイルを SRAM に載せて計算
-3. オンラインSoftmaxで段階的に更新
-4. 中間結果を HBM に保存せず、必要時に再計算
-→ HBM ↔ SRAM の I/O が大きく削減（速い）
-```
-
-### 「パッキング」比喩の限界と正確な理解
-
-本資料では教育的比喩として「物理空間へのパッキング」と表現したが、これは厳密な説明ではない。より正確には：
-
-- **最適化目標**：HBM↔SRAM間のデータ転送回数を最小化
-- **制約**：SRAMの容量制限（～100 KB）
-- **手法**：タイリング + オンライン更新 + 再計算のトレードオフ
-
-| 比喩的表現 | より正確な表現 |
-| --- | --- |
-| 「SRAMという容器にパッキング」 | 「I/O回数を削減するブロック分割」 |
-| 「幾何学的適合」 | 「メモリアクセスパターンの最適化」 |
-| 「物理空間の制約」 | 「計算複雑性とメモリ階層の制約」 |
-
-> [!NOTE]
-> **比喩の役割**：「パッキング」という比喩は、「アルゴリズム設計が物理制約に適合する必要がある」という直感を伝えるには有用である。しかし、FlashAttentionの主眼はI/O削減にあり、これは計算複雑性理論とハードウェアアーキテクチャの共設計（co-design）の問題である。
+共通するのは効率化という目的であり、計算経路と学習自由度のどちらを変えるかは手法ごとに異なる。
 
 ## まとめ：選択的処理と効率化の分類
 
@@ -581,9 +447,7 @@ FlashAttention:
 - **Sparse Attention:** 計算自体を省略し、重要な接続のみ処理
 - **MoE:** 無関係なExpertを活性化せず、必要な部分領域のみ計算
 - **MoD:** トークンごとに通過する層を選択
-- **GQA:** Key-Valueヘッドを静的に共有
 - **LoRA:** 学習する更新を低ランクに静的制約
-- **FlashAttention:** 数学的に同じAttentionをI/O効率よく計算
 
 したがって、「選択的処理」は共通の見方として役立つ一方、実際に省かれる資源と選択の動的性は分けて評価する必要がある。
 
@@ -593,8 +457,7 @@ FlashAttention:
 | **計算的剪定** | 計算自体の省略 | Sparse Attention、MoE、MoDの解釈 |
 | **部分空間スイッチング** | 入力に応じた部分空間の選択（仮説的） | MoEの一つの幾何学的解釈 |
 | **スパース性の条件依存的有効性** | 特定条件下でのノイズ除去効果 | 剪定の情報理論的根拠（条件つき） |
-| **静的な構造制約** | ヘッド共有や更新ランクの制限 | GQA、LoRAの解釈 |
-| **I/O最適化** | 数学的な演算を変えずメモリアクセスを削減 | FlashAttentionの解釈 |
+| **静的な構造制約** | 更新ランクの制限 | LoRAの解釈 |
 | **抽象化** | 情報を捨ててエッセンスを抽出 | 知能の一側面としての剪定 |
 
 ### 重要な注意点
@@ -602,15 +465,10 @@ FlashAttention:
 1. **「剪定」という用語の二義性**：情報的剪定（重み付け）と計算的剪定（省略）は異なる概念。標準Attentionは前者。
 2. **条件依存性**：「スパース化が常に有効」ではなく、データ、タスク、モデルに依存。Dense表現が有利な場合もある。
 3. **理想化と現実**：MoEの「直交部分空間」仮説は理想化されたモデル。実際は部分的重なりや共有専門性が存在。
-4. **比喩の限界**：「パッキング」「幾何学的適合」は教育的比喩。FlashAttentionの実体はI/O削減。
-5. **ルーティング崩壊**：MoEでは特定Expertへの集中が問題となりやすく、Load Balancing Loss等の負荷分散機構が重要。ただし、ルーター設計や初期化などでも影響を受ける。
-6. **メモリ階層の制約**：
-   - GQAのKVキャッシュ削減：推論時の**容量制約**に対処
-   - FlashAttentionのI/O削減：計算時の**帯域制約**に対処
-   - 両者は相補的
-7. **記号の揺れ**：Load Balancing Lossの $f_i, p_i$ の定義は文献により入れ替わる。概念（load/importance）が重要。
+4. **ルーティング崩壊**：MoEでは特定Expertへの集中が問題となりやすく、Load Balancing Loss等の負荷分散機構が重要。ただし、ルーター設計や初期化などでも影響を受ける。
+5. **記号の揺れ**：Load Balancing Lossの $f_i, p_i$ の定義は文献により入れ替わる。概念（load/importance）が重要。
 
-**本Appendixが達成すること**：AttentionとMoEを「選択的処理」という共通原理で理解する／効率化技術（GQA, LoRA, MoD）を共通の観点で整理する／高次元空間の性質とスパース化の関係を直感的に把握する。本資料は「正解」を示すものではなく「見方」を提供するものであり、この視点が有用かどうかは読者が扱う問題、データ、モデルに依存する。
+**本Appendixが達成すること**：AttentionとMoEを「選択的処理」という共通原理で理解する／効率化技術（LoRA, MoD）を共通の観点で整理する／高次元空間の性質とスパース化の関係を直感的に把握する。本資料は「正解」を示すものではなく「見方」を提供するものであり、この視点が有用かどうかは読者が扱う問題、データ、モデルに依存する。
 
 **本編との接続：**
 
@@ -620,6 +478,7 @@ FlashAttention:
 | [第13回](13.md)（MoE） | 計算的剪定として再解釈 |
 | [第2回](02.md)（高次元の直交性） | スパース性の条件依存的根拠 |
 | [第3回](03.md)（球面） | 正規化と角度計算の幾何学 |
+| [Appendix 7](appendix.7.md)（推論高速化） | GQA、FlashAttention、KVキャッシュ |
 
 ### 次のステップ
 
@@ -775,71 +634,6 @@ print(f"Input shape: {x.shape}, Output shape: {out.shape}")
 > [!CAUTION]
 > 上記は概念理解のための簡略実装である。実際のMoE（Mixtral, Switch Transformerなど）は、負荷分散、Expert collapse対策、効率的なバッチ処理など、多くの工夫が加えられている。実装には Hugging Face Transformers など、検証済みのライブラリを使用することを推奨する。
 
-### GQA (Grouped-Query Attention) の実装
-
-KeyとValueをグループ単位で共有する部分がGQAの要である。
-
-<details>
-<summary>コード例: appendix3_grouped_query_attention.py</summary>
-
-```appendix3_grouped_query_attention.py
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-
-
-class GroupedQueryAttention(nn.Module):
-    """GQA (Grouped-Query Attention) の実装"""
-
-    def __init__(self, d_model, num_query_heads, num_kv_heads):
-        super().__init__()
-        assert num_query_heads % num_kv_heads == 0, "num_query_heads must be divisible by num_kv_heads"
-
-        self.num_query_heads = num_query_heads
-        self.num_kv_heads = num_kv_heads
-        self.d_k = d_model // num_query_heads
-        self.group_size = num_query_heads // num_kv_heads
-
-        self.W_q = nn.Linear(d_model, d_model)
-        self.W_k = nn.Linear(d_model, self.num_kv_heads * self.d_k)
-        self.W_v = nn.Linear(d_model, self.num_kv_heads * self.d_k)
-        self.W_o = nn.Linear(d_model, d_model)
-
-    def forward(self, x):
-        batch_size, seq_len, _ = x.shape
-
-        # Q: [batch, seq_len, num_query_heads, d_k]
-        Q = self.W_q(x).view(batch_size, seq_len, self.num_query_heads, self.d_k).transpose(1, 2)
-
-        # K, V: [batch, seq_len, num_kv_heads, d_k]
-        K = self.W_k(x).view(batch_size, seq_len, self.num_kv_heads, self.d_k).transpose(1, 2)
-        V = self.W_v(x).view(batch_size, seq_len, self.num_kv_heads, self.d_k).transpose(1, 2)
-
-        # K, Vを各グループで共有するため、repeatで拡張
-        # [batch, num_kv_heads, seq_len, d_k] -> [batch, num_query_heads, seq_len, d_k]
-        K = K.repeat_interleave(self.group_size, dim=1)
-        V = V.repeat_interleave(self.group_size, dim=1)
-
-        # 通常のAttention
-        scores = torch.matmul(Q, K.transpose(-2, -1)) / (self.d_k**0.5)
-        attention_weights = F.softmax(scores, dim=-1)
-        output = torch.matmul(attention_weights, V)
-
-        # ヘッドを結合
-        output = output.transpose(1, 2).contiguous().view(batch_size, seq_len, -1)
-        return self.W_o(output)
-
-
-# 使用例: 8つのQueryヘッド、2つのKVヘッド（4:1のグループ化）
-gqa = GroupedQueryAttention(d_model=512, num_query_heads=8, num_kv_heads=2)
-x = torch.randn(2, 10, 512)
-out = gqa(x)
-print(f"GQA output shape: {out.shape}")
-print(f"Parameters saved: ~{(1 - 2 / 8) * 100:.1f}% (for K,V)")
-```
-
-</details>
-
 > [!TIP]
 > 読了後に、[理解度チェック](./appendix.3/quiz)で要点を確認できる。
 > このページで登場した用語は、[キーワード集](/series/keywords#appendix-3-動的剪定の幾何学-柔軟な回路がもたらす知能)でも確認できる。
@@ -849,7 +643,7 @@ print(f"Parameters saved: ~{(1 - 2 / 8) * 100:.1f}% (for K,V)")
 ### Transformer と Attention
 
 - <a id="ref-vaswani2017"></a>Vaswani, A., et al. (2017). Attention Is All You Need. *NeurIPS 2017*. arXiv: [1706.03762](https://arxiv.org/abs/1706.03762)
-    - Transformerの原論文。本Appendixで扱う効率化手法（MoE、GQA、LoRA等）の対象となるアーキテクチャの一次文献。
+    - Transformerの原論文。本Appendixで扱う効率化手法（MoE、LoRA等）の対象となるアーキテクチャの一次文献。
 
 ### Pruning（剪定）
 
@@ -873,11 +667,7 @@ print(f"Parameters saved: ~{(1 - 2 / 8) * 100:.1f}% (for K,V)")
 
 ### 効率化手法
 
-- <a id="ref-ainslie2023"></a>Ainslie, J., Lee-Thorp, J., de Jong, M., Zemlyanskiy, Y., Lebrón, F., & Sanghai, S. (2023). GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. *EMNLP 2023*. arXiv: [2305.13245](https://arxiv.org/abs/2305.13245)
-    - Grouped-Query Attentionの提案。
 - <a id="ref-hu2021"></a>Hu, E. J., et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. *ICLR 2022*. arXiv: [2106.09685](https://arxiv.org/abs/2106.09685)
     - 低ランク適応によるパラメータ効率的ファインチューニング。
 - <a id="ref-raposo2024"></a>Raposo, D., Ritter, S., Richards, B., Lillicrap, T., Conway, P. W., & Santoro, A. (2024). Mixture-of-Depths: Dynamically Allocating Compute in Transformer-Based Language Models. arXiv: [2404.02258](https://arxiv.org/abs/2404.02258)
     - 深さ方向の動的剪定。
-- <a id="ref-dao2022"></a>Dao, T., Fu, D. Y., Ermon, S., Rudra, A., & Ré, C. (2022). FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. *NeurIPS 2022*. arXiv: [2205.14135](https://arxiv.org/abs/2205.14135)
-    - SRAMを活用したメモリ効率的Attention。

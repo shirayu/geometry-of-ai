@@ -340,6 +340,7 @@ export default defineConfig({
                             { text: 'A4 空間の「物差し」再考', link: '/series/appendix.4' },
                             { text: 'A5 情報幾何学における双対構造', link: '/series/appendix.5' },
                             { text: 'A6 特異点の幾何学', link: '/series/appendix.6' },
+                            { text: 'A7 推論高速化の幾何学', link: '/series/appendix.7' },
                         ],
                     },
                 ],

@@ -46,6 +46,7 @@ const PAGES: { file: string; link: string; quizFile?: string; quizLink?: string;
     { file: 'appendix.4.md', link: '/series/appendix.4', quizFile: 'appendix.4/quiz.md', quizLink: '/series/appendix.4/quiz', part: 'Appendix' },
     { file: 'appendix.5.md', link: '/series/appendix.5', quizFile: 'appendix.5/quiz.md', quizLink: '/series/appendix.5/quiz', part: 'Appendix' },
     { file: 'appendix.6.md', link: '/series/appendix.6', quizFile: 'appendix.6/quiz.md', quizLink: '/series/appendix.6/quiz', part: 'Appendix' },
+    { file: 'appendix.7.md', link: '/series/appendix.7', quizFile: 'appendix.7/quiz.md', quizLink: '/series/appendix.7/quiz', part: 'Appendix' },
 ]
 
 function toSlug(text: string): string {
