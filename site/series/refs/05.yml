@@ -12,9 +12,9 @@ categories:
     - SphereFaceの原論文。角度乗算によるマージンの先駆的研究。
 - title: SVMと最大マージン理論
   entries:
-  - key: vapnik1995
+  - key: gronlund2020
     note:
-    - SVMと統計的学習理論の古典的教科書。マージン最大化の理論的基礎。
+    - SVMのマージンに基づく汎化誤差の上界と、それがほぼ改善できないことを示す下界の論文。本文で使った上界は、先行研究の結果として定理1にまとめられている。
   - key: cortes1995
     note:
     - SVMの原論文。
