@@ -7,6 +7,11 @@ categories:
   - key: oord2018
     note:
     - InfoNCE損失を提案。対照学習の理論的基盤。
+- title: 情報ボトルネック
+  entries:
+  - key: tishby1999
+    note:
+    - 情報ボトルネックを提案した論文。モダリティ間の写像で何を残すかという議論の背景。
 - title: ドメイン適応と空間の拡張
   entries:
   - key: daumé2007
