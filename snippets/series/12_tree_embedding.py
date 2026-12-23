@@ -32,7 +32,7 @@ class PoincareEmbedding(nn.Module):
         return torch.log(1 + x + torch.sqrt(x * x + 2 * x + self.eps))
 
 
-def train_tree_embedding(edges, num_nodes, dim=2, epochs=1000, lr=0.01):
+def train_tree_embedding(edges, num_nodes, dim=2, epochs=1000, lr=0.01, num_negatives=5):
     """木構造をポアンカレ円板に埋め込む
 
     Args:
@@ -41,6 +41,7 @@ def train_tree_embedding(edges, num_nodes, dim=2, epochs=1000, lr=0.01):
         dim: 埋め込み次元
         epochs: エポック数
         lr: 学習率
+        num_negatives: 正例1組あたりの負例の数
 
     Returns:
         学習済み埋め込み
@@ -49,24 +50,34 @@ def train_tree_embedding(edges, num_nodes, dim=2, epochs=1000, lr=0.01):
     optimizer = optim.Adam(model.parameters(), lr=lr)
 
     edges_tensor = torch.tensor(edges)
+    # 親から子、子から親の両方向を正例にする
+    pairs = torch.cat([edges_tensor, edges_tensor.flip(1)])
+
+    # 自分自身と隣接ノードは負例にしない
+    is_candidate = 1.0 - torch.eye(num_nodes)
+    is_candidate[pairs[:, 0], pairs[:, 1]] = 0.0
+
+    # 星形の木の中心のように、ほかの全ノードと隣接する始点は負例を選べないので除く
+    pairs = pairs[is_candidate[pairs[:, 0]].sum(dim=1) > 0]
+    if len(pairs) == 0:
+        raise ValueError("負例にできるノードがありません。隣接しないノードの組を含む木を使ってください")
 
     for epoch in range(epochs):
         optimizer.zero_grad()
 
         # 正例：エッジで接続されたノードペア
-        pos_u = model(edges_tensor[:, 0])
-        pos_v = model(edges_tensor[:, 1])
+        pos_u = model(pairs[:, 0])
+        pos_v = model(pairs[:, 1])
         pos_dist = model.distance(pos_u, pos_v)
 
-        # 負例：ランダムなノードペア
-        neg_indices = torch.randint(0, num_nodes, (len(edges) * 5, 2))
-        neg_u = model(neg_indices[:, 0])
-        neg_v = model(neg_indices[:, 1])
-        neg_dist = model.distance(neg_u, neg_v)
+        # 負例：同じ始点と、隣接していないノードの組
+        neg_indices = torch.multinomial(is_candidate[pairs[:, 0]], num_negatives, replacement=True)
+        neg_v = model(neg_indices)  # [num_pairs, num_negatives, dim]
+        neg_dist = model.distance(pos_u.unsqueeze(1), neg_v)
 
         # 損失：正例の距離を小さく、負例の距離を大きく
         margin = 1.0
-        loss = torch.mean(torch.relu(pos_dist - neg_dist + margin))
+        loss = torch.mean(torch.relu(pos_dist.unsqueeze(1) - neg_dist + margin))
 
         loss.backward()
 
@@ -97,6 +108,8 @@ def train_tree_embedding(edges, num_nodes, dim=2, epochs=1000, lr=0.01):
 edges = [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)]
 num_nodes = 7
 
+torch.manual_seed(42)
+
 model = train_tree_embedding(edges, num_nodes, dim=2, epochs=1000)
 
 # 結果の確認
@@ -109,5 +122,5 @@ with torch.no_grad():
 
 # 期待される結果：
 # - 根ノード(0)は中心に近い
-# - 葉ノード(3,4,5,6)は境界に近い
+# - 葉ノード(3,4,5,6)は中心から最も遠い
 # - 深さに応じてノルムが増加

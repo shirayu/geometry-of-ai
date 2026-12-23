@@ -32,7 +32,7 @@ def geoopt_poincare_example():
     print(f"Original v: {v}")
 
     # 測地線に沿った補間
-    t = 0.5
+    t = torch.tensor(0.5)
     midpoint = ball.geodesic(t, x[0], y[0])
     print(f"Midpoint on geodesic: {midpoint}")
 
