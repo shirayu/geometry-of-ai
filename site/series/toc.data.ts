@@ -49,10 +49,20 @@ const PAGES: { file: string; link: string; quizFile?: string; quizLink?: string;
 ]
 
 function toSlug(text: string): string {
+    // VitePress (@mdit-vue/shared の slugify) と同じ規則で見出し ID を生成する
     return text
+        .replace(/\$[^$]*\$/g, '')
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[`*]/g, '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036F]/g, '')
+        .replace(/[\u0000-\u001f]/g, '')
+        .replace(/[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g, '-')
+        .replace(/-{2,}/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .replace(/^(\d)/, '_$1')
         .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/[^\p{L}\p{N}\-]/gu, '')
+        .normalize('NFC')
 }
 
 function extractHeadings(content: string): { title: string; headings: Heading[] } {
