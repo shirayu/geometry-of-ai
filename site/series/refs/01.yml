@@ -60,7 +60,7 @@ categories:
   - key: harris1954
     note:
     - 分布仮説の原典。「意味が近い単語は似た文脈に出現する」という洞察。
-- title: 単語埋め込み（後続手法への橋渡し）
+- title: 単語埋め込み（後続手法の前提）
   entries:
   - key: mikolov2013
     note:
