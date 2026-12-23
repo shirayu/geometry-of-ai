@@ -278,7 +278,7 @@ $$\mathcal{L} _{\text{CE}} = -\sum _x P(x) \log Q(x) = D _{\text{KL}}(P \| Q) + 
 
 ### フィッシャー情報行列：分布の感度を測る
 
-**フィッシャー情報行列（Fisher Information Matrix）** は、パラメータ $\theta$ を少し変えたとき、予測分布 $p(x; \theta)$ がどれだけ敏感に変化するかを測る尺度である（[Amari, 2016](#ref-amari2016)）。ここでの $\theta$ は、上記「点」の項で述べた分布のパラメータ（例：正規分布の $(\mu, \sigma)$ 、vMF分布の $(\boldsymbol{\mu}, \kappa)$ ）を指し、ニューラルネットワークの重み全体ではない（この区別の全体像は[第0回](00.md)を参照）。重み全体を $\theta$ として扱う拡張は[Appendix 6](appendix.6.md)で扱う。
+**フィッシャー情報行列（Fisher Information Matrix）** は、パラメータ $\theta$ を少し変えたとき、予測分布 $p(x; \theta)$ がどれだけ敏感に変化するかを測る尺度である（[Nielsen, 2020](#ref-nielsen2020)）。ここでの $\theta$ は、上記「点」の項で述べた分布のパラメータ（例：正規分布の $(\mu, \sigma)$ 、vMF分布の $(\boldsymbol{\mu}, \kappa)$ ）を指し、ニューラルネットワークの重み全体ではない（この区別の全体像は[第0回](00.md)を参照）。重み全体を $\theta$ として扱う拡張は[Appendix 6](appendix.6.md)で扱う。
 
 数学的には、スコア関数（対数尤度の勾配）の共分散として定義される：
 
@@ -362,7 +362,7 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 
 #### 座標不変性：パラメータ化によらない学習
 
-自然勾配法の最も重要な動機は、**座標不変性（coordinate invariance）** である（[Amari & Nagaoka, 2000](#ref-amari2000)）。
+自然勾配法の重要な性質の一つが、**座標不変性（coordinate invariance）** である（[Martens, 2020](#ref-martens2020)）。
 
 通常の勾配降下法は、パラメータの定義の仕方（座標系の選び方）に依存してしまう。例えば、同じ分布を表すパラメータでも、 $\theta$ を使うか $\phi = f(\theta)$ を使うかで、勾配の方向が変わってしまう。
 
@@ -507,7 +507,7 @@ Attention機構やMoE（Mixture of Experts）は、計算資源を動的に配�
 
 リーマン計量では、各点での「長さの測り方」が内積（2次形式）で決まる。その結果、単位球は必ず楕円体になり、方向ごとの長さの測り方は二次関数的な範囲に留まる。
 
-**フィンスラー計量（Finsler metric）** は、この制約を緩め、各点に**一般の（滑らかな）凸体**を単位球として許容する一般化である（[Bao et al., 2000](#ref-bao2000)）。いわば「向かい風のある空間」であり、進む方向によって同じ距離が「遠く」も「近く」もなりうる計量である。
+**フィンスラー計量（Finsler metric）** は、この制約を緩め、各点に**一般の（滑らかな）凸体**を単位球として許容する一般化である（[Shen, 2004](#ref-shen2004)）。いわば「向かい風のある空間」であり、進む方向によって同じ距離が「遠く」も「近く」もなりうる計量である。
 
 ただし注意が必要なのは、フィンスラー計量が常に非対称な距離を導くわけではないという点だ。フィンスラー計量 $F(x, v)$ が**可逆**（ $F(x, v) = F(x, -v)$ ）であれば、誘導される距離は $d(A, B) = d(B, A)$ を満たす。距離の非対称性（ $d(A, B) \neq d(B, A)$ ）を扱いたい場合は、可逆性を外した**非可逆フィンスラー計量（non-reversible Finsler metric）** を明示的に考える必要がある。
 
@@ -699,15 +699,15 @@ print("収束の比較を gradient_comparison.png に保存")
 
 ### 情報幾何学（基礎）
 
-- <a id="ref-amari2016"></a>Amari, S. (2016). *Information Geometry and Its Applications*. Applied Mathematical Sciences, Vol. 194. Springer Japan. DOI: [10.1007/978-4-431-55978-8](https://doi.org/10.1007/978-4-431-55978-8)
-    - 情報幾何学の標準的教科書。フィッシャー情報行列、KLダイバージェンス、双対構造などを体系的に扱う。
-- <a id="ref-amari2000"></a>Amari, S., & Nagaoka, H. (2000). *Methods of Information Geometry*. Translations of Mathematical Monographs, Vol. 191. American Mathematical Society. DOI: [10.1090/mmono/191](https://doi.org/10.1090/mmono/191)
-    - 情報幾何学の古典。数学的に厳密な定式化を提供。
+- <a id="ref-nielsen2020"></a>Nielsen, F. (2020). An Elementary Introduction to Information Geometry. *Entropy*, 22(10), 1100. DOI: [10.3390/e22101100](https://doi.org/10.3390/e22101100)
+    - 情報幾何学の入門的な解説論文。フィッシャー計量、双対接続（ $\alpha$ -接続）、Amari–Chentsovテンソル、ダイバージェンスから導かれる幾何を扱う。フィンスラー節のNOTEで触れた双対構造も参照できる。無料で読める。
 
 ### 自然勾配法
 
 - <a id="ref-amari1998"></a>Amari, S. (1998). Natural Gradient Works Efficiently in Learning. *Neural Computation*, 10(2), 251–276. DOI: [10.1162/089976698300017746](https://doi.org/10.1162/089976698300017746)
     - 自然勾配法の一次文献。パラメータ空間の計量構造が学習効率に与える影響を示した古典。
+- <a id="ref-martens2020"></a>Martens, J. (2020). New Insights and Perspectives on the Natural Gradient Method. *Journal of Machine Learning Research*, 21(146), 1–76. arXiv: [1412.1193](https://arxiv.org/abs/1412.1193)
+    - 自然勾配法の解説論文。パラメータの取り方によらない性質と、有限のステップ幅ではそれが近似になること（12節）を論じる。
 - <a id="ref-martens2015"></a>Martens, J., & Grosse, R. (2015). Optimizing Neural Networks with Kronecker-factored Approximate Curvature. *ICML 2015*. arXiv: [1503.05671](https://arxiv.org/abs/1503.05671)
     - K-FAC（Kronecker-Factored Approximate Curvature）の提案。大規模モデルでの自然勾配法の近似手法。
 
@@ -732,10 +732,8 @@ print("収束の比較を gradient_comparison.png に保存")
 
 ### フィンスラー幾何学とシンプレクティック幾何学
 
-- <a id="ref-bao2000"></a>Bao, D., Chern, S.-S., & Shen, Z. (2000). *An Introduction to Riemann-Finsler Geometry*. Graduate Texts in Mathematics, Vol. 200. Springer. DOI: [10.1007/978-1-4612-1268-3](https://doi.org/10.1007/978-1-4612-1268-3)
-    - フィンスラー幾何学の標準的教科書。リーマン計量の一般化としての定式化を体系的に扱う。可逆と非可逆の区別についても参照。
-- Amari, S. (2016). *Information Geometry and Its Applications*. Applied Mathematical Sciences, Vol. 194. Springer Japan. DOI: [10.1007/978-4-431-55978-8](https://doi.org/10.1007/978-4-431-55978-8)
-    - 本文「情報幾何学（基礎）」にも掲載。双対接続（ $\alpha$ -接続）、Amari–Chentsovテンソル、ダイバージェンス幾何など、KLの非対称性の幾何化に関する標準的な枠組みを提供。フィンスラー節のNOTEで言及した内容の数学的基盤。
+- <a id="ref-shen2004"></a>Shen, Z. (2004). Landsberg Curvature, S-Curvature and Riemann Curvature. *A Sampler of Riemann-Finsler Geometry, MSRI Publications 50*, 303–355. [https://library.slmath.org/books/Book50/files/08Sh.pdf](https://library.slmath.org/books/Book50/files/08Sh.pdf)
+    - フィンスラー計量を接空間上のミンコフスキーノルムの族として定義し、可逆でない場合も含めて扱う解説論文（2節）。無料で読める。
 - <a id="ref-greydanus2019"></a>Greydanus, S., Dzamba, M., & Yosinski, J. (2019). Hamiltonian Neural Networks. *NeurIPS 2019*. arXiv: [1906.01563](https://arxiv.org/abs/1906.01563)
     - ハミルトン系の構造をニューラルネットワークに組み込んだHNNの提案。学習したハミルトニアンから運動方程式を導き、エネルギーにあたる量を保存させる。
 - <a id="ref-chen2020"></a>Chen, Z., Zhang, J., Arjovsky, M., & Bottou, L. (2020). Symplectic Recurrent Neural Networks. *ICLR 2020*. arXiv: [1909.13334](https://arxiv.org/abs/1909.13334)
