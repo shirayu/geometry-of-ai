@@ -21,6 +21,9 @@ categories:
   - key: malkov2020
     note:
     - HNSWグラフによる近似近傍探索。現代のベクトル検索で広く参照・実装される代表的アルゴリズム。
+  - key: weller2026
+    note:
+    - 単一ベクトルの検索で必要になる埋め込み次元の下限を分析。
 - title: RAGとMoE
   entries:
   - key: lewis2020

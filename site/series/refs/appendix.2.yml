@@ -1,6 +1,9 @@
 categories:
 - title: ''
   entries:
+  - key: marks2024
+    note:
+    - LLMの内部表現に、文の真偽に対応する線形な方向が現れることを分析。
   - key: levina2004
     note:
     - 局所的なk近傍の距離比を使って内在次元を最尤推定する手法。多様体の次元を実用的に推定できる。

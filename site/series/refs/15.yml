@@ -12,6 +12,14 @@ categories:
   - key: vaswani2017
     note:
     - Transformerの原論文。本講義で繰り返し参照したScaled Dot-Product AttentionとMulti-head Attentionの一次文献。
+- title: 表現の収束
+  entries:
+  - key: huh2024
+    note:
+    - 異なるモデルの表現が収束するというプラトン的表現仮説を提案した論考。
+  - key: groger2026
+    note:
+    - 類似度指標の補正により、収束は局所的な近傍関係に限られると論じた再検討。
 - title: 拡散モデル
   entries:
   - key: ho2020
@@ -45,9 +53,6 @@ categories:
   - key: puigcerver2024
     note:
     - 離散的ルーティングを連続化するSoft MoE。[Appendix 3](appendix.3.md)で扱ったルーティング崩壊への一つの回答。
-  - key: meta2025
-    note:
-    - Llama 4のMoEアーキテクチャに関する公式発表。マルチモーダルMoEの最新実装例。
 - title: 正規化と球面化
   entries:
   - key: ioffe2015
