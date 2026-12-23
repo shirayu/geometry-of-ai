@@ -63,3 +63,8 @@ rules:
     pattern: '確率空間|確率分布空間'
     scope: text
     allow_line_pattern: '測度論'
+
+  - id: no-em-dash
+    description: "U+2014（—）は使用禁止。括弧書き・読点・文の分割で言い換える（表の該当なしは -）"
+    pattern: '—'
+    scope: any
