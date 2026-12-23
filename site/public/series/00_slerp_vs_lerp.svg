@@ -36,9 +36,9 @@
     <line x1="527.28" y1="153.58" x2="272.72" y2="153.58" stroke="#fa5252" stroke-width="3" stroke-dasharray="8,4"/>
     
     <!-- Intermediate points on Slerp -->
-    <circle cx="470" cy="131" r="4" fill="#228be6"/>
+    <circle cx="468.88" cy="113.70" r="4" fill="#228be6"/>
     <circle cx="400" cy="100" r="4" fill="#228be6"/>
-    <circle cx="330" cy="131" r="4" fill="#228be6"/>
+    <circle cx="331.12" cy="113.70" r="4" fill="#228be6"/>
     
     <!-- Intermediate points on Lerp -->
     <circle cx="470" cy="153.58" r="4" fill="#fa5252"/>

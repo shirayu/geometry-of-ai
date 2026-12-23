@@ -257,7 +257,7 @@
        text-anchor="middle"
        fill="#495057"
        font-style="italic"
-       id="text13">（接平面の模式図）</text>
+       id="text13">（真上から見た模式図）</text>
     <!-- North pole (top view) -->
     <rect
        x="125"
@@ -399,7 +399,7 @@
        text-anchor="middle"
        fill="#495057"
        font-style="italic"
-       id="text20">（接平面の模式図）</text>
+       id="text20">（真上から見た模式図）</text>
     <!-- North pole (top view) -->
     <rect
        x="125"
@@ -438,15 +438,15 @@
     <line
        x1="150"
        y1="512"
-       x2="175"
+       x2="125"
        y2="512"
        stroke="#fa5252"
        stroke-width="3"
        marker-end="url(#arrowhead-red2)"
        id="line21" />
     <text
-       x="180"
-       y="517"
+       x="106"
+       y="505"
        font-family="Arial, sans-serif"
        font-size="12"
        fill="#fa5252"
@@ -454,7 +454,7 @@
        id="text22">v₂</text>
     <!-- Rotation angle -->
     <path
-       d="M 150,524 Q 160,522 165,517"
+       d="M 150,524 Q 140,522 135,517"
        fill="none"
        stroke="#12b886"
        stroke-width="2"

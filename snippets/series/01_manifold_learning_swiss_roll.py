@@ -28,7 +28,7 @@ ax1.view_init(10, -70)
 # PCA
 ax2 = fig.add_subplot(1, 4, 2)
 ax2.scatter(X_pca[:, 0], X_pca[:, 1], c=color, cmap="viridis", s=10)
-ax2.set_title("PCA (線形射影)\n→ 構造が潰れる")
+ax2.set_title("PCA (線形射影)\n→ 渦は残り、幅が潰れる")
 ax2.set_xlabel("PC1")
 ax2.set_ylabel("PC2")
 
