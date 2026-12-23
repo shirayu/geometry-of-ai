@@ -103,3 +103,10 @@ test('数式見出しを含むファイルはアンカーリンク検証をス�
     fs.rmSync(file)
     assert.deepEqual(errors, [])
 })
+
+test('数式を含む見出しのスラグはビルド後のクイズ参照先と一致する', () => {
+    assert.equal(slugifyHeading('集中度 $\\kappa$ の直感'), '集中度-の直感')
+    assert.equal(slugifyHeading('$\\kappa$ による座標フリーの比較'), 'による座標フリーの比較')
+    assert.equal(slugifyHeading('$\\alpha$ -接続の定義'), '接続の定義')
+    assert.equal(slugifyHeading('Levi-Civita接続（ $\\alpha = 0$ ）の位置づけ'), 'levi-civita接続-の位置づけ')
+})

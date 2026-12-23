@@ -9,6 +9,8 @@ export function slugifyHeading(text) {
     const rSpecial = /[\s~`!@#$%^&*()\-_+=[\]{}|\\;:"'“”‘’<>,.?/]+/g
     const rCombining = /[\u0300-\u036F]/g
     return text
+        // 目次と同様に、見出し ID に含まれないインライン数式を取り除く。
+        .replace(/\$[^$]*\$/g, '')
         .normalize('NFKD')
         .replace(rCombining, '')
         // NFKDは濁点・半濁点付き仮名を基底文字+結合濁点・半濁点（U+3099/U+309A）に分解するが、
