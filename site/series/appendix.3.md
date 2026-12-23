@@ -37,13 +37,16 @@ GQA、FlashAttention、KVキャッシュなど推論を速くする手法は、[
 [第1回](01.md)で見たように、従来の機械学習手法は**入力に依存しない固定された計算経路**を持っていた。これは、**静的な地図**を持ち歩くようなものだ。地形が変わっても、同じ地図を読み続ける。
 
 ```appendix3_cnn_flow.py
-# CNNの典型的な計算フロー（教育用の最小スタブ）
-# ruff: noqa
-x = input_image  # どんな画像でも
-x = conv1(x)  # 常に conv1 が適用される
-x = relu(x)
-x = conv2(x)  # 常に conv2 が適用される
-x = relu(x)
+import torch
+import torch.nn as nn
+
+conv1 = nn.Conv2d(3, 8, kernel_size=3, padding=1)
+conv2 = nn.Conv2d(8, 16, kernel_size=3, padding=1)
+relu = nn.ReLU()
+
+x = torch.randn(1, 3, 32, 32)  # どんな画像でも
+x = relu(conv1(x))  # 常に conv1 が適用される
+x = relu(conv2(x))  # 常に conv2 が適用される
 # ... 入力に関わらず同じ経路
 ```
 
@@ -77,7 +80,7 @@ Sparse AttentionやMoEのような条件付き計算を導入すると、はじ�
 
 Self-Attentionは、形式的にはすべてのトークン間の全結合グラフを考える。シーケンス長 $n$ のとき、 $n \times n$ の接続が存在する計算だ。数え上げれば、そのすべてが評価される。
 
-ところが、Softmaxを通過した後に残るのは、そのごく一部でしかない。**有意な重みを持つ接続は一部だけ**であり、残りは数値としては存在しても、実質的な影響力を持たない。これは、全結合グラフから「重要でない辺を切り落とす」操作と見なせる。
+Softmaxを通過した後の重みは、一部の接続に偏ることが多い。**大きな重みを持つ接続が一部だけ**のとき、残りは数値としては存在しても、出力への影響は小さい。これは、全結合グラフから「重要でない辺を切り落とす」操作と見なせる。
 
 ```txt
 全結合グラフ（潜在的な接続）:
@@ -102,9 +105,9 @@ Token3        Token4
 
 $$\text{score}(q_i, k_j) = \frac{q_i^\top k_j}{\sqrt{d_k}}$$
 
-内積は、高次元空間における**方向の類似度**を測る。内積が大きい = 角度が小さい = ベクトルが「似た方向を向いている」。素朴な指標だが、Attentionではこれが用いられる。
+内積は、**方向の近さとノルム**の両方で決まる。同じQueryに対して各Keyのノルムがそろっていれば、内積が大きいほど角度が小さく、ベクトルは「似た方向を向いている」。
 
-Softmaxは、この類似度を確率分布に変換する。結果として、方向の類似度が低い（内積が小さい）トークンへの接続は、確率的に遮断される。計算上は存在しても、重みがほぼ0になる。高次元空間で「参照すべき方向」以外を遮断する**視界の制限**と解釈できるのは、そのためである。
+Softmaxは、このスコアを確率分布に変換する。重みを決めるのはスコアの差であり、最大のスコアより大きく下回るトークンの重みはほぼ0になる。「参照すべき方向」以外の寄与を弱める**視界の制限**と解釈できるのは、そのためである。
 
 > [!NOTE]
 > **天体観測メタファーとの接続:** [第6回](06.md)で導入した天体観測メタファーでは、Queryは「望遠鏡のフィルター」、Keyは「星の輝き」だった。フィルター（Query）が特定の波長に設定されているとき、その波長を放つ星（Key）だけが見える。他の星は存在するが、観測者には見えない ≒ Attention重みが低い。
@@ -120,7 +123,7 @@ Softmaxは、この類似度を確率分布に変換する。結果として、�
 
 | 種類 | 計算の省略 | 情報の重み付け | 動的性 | 例 |
 | --- | --- | --- | --- | --- |
-| **計算的剪定** | ○（計算を省く） | △（削除or保持） | 静的 | 構造化Pruning（実効速度は実装依存） |
+| **従来の剪定** | ○（計算を省く） | △（削除or保持） | 静的 | 構造化Pruning（実効速度は実装依存） |
 | **標準Attention** | ✗（全計算） | ○（Softmax重み） | 動的 | Transformer |
 | **Sparse Attention** | ○（Top-K等） | ○（重み付け） | 動的または静的 | Top-K Attention, Local Attention, Block-sparse Attention |
 
@@ -158,11 +161,11 @@ Attentionが切り落とすのはトークン間の接続だった。MoEが切�
 重み付き和 → 出力
 ```
 
-例えば、8つのExpertのうち上位2つだけを活性化するTop-2 routingでは：
+例えば、フィードフォワード層を8つのExpertに置き換え、上位2つだけを活性化するTop-2 routingでは、この層について次が成り立つ：
 
-- **計算量:** 約 $2/8 = 1/4$ （Denseモデルと比較）
-- **パラメータ総数:** 約8倍
-- **結果:** 「大容量だが軽量」なモデル
+- **パラメータ総数:** Expert 1つ分の約8倍
+- **計算量:** Expert 1つ分の約2倍。8つすべてを使う場合の約 $2/8 = 1/4$
+- **結果:** 容量のわりに計算が軽い層
 
 ### すべてのパラメータの使用 vs 必要な部分の活性化
 
@@ -170,12 +173,14 @@ Denseモデル（MoEでないモデル）は、どんな入力に対しても**�
 
 MoEは、入力に関連する部分的な知識（Expert）だけを活性化する。これは「必要な近傍だけを探索する」方式であり、[第13回](13.md)で扱ったkNNとの構造的類似性がある。
 
+次の表では、 $N$ 個のExpertのうち $K$ 個を使うMoEと、同じ総パラメータ数のDenseモデルを比べる。
+
 | 比較軸 | Denseモデル | MoE |
 | --- | --- | --- |
 | 活性化パラメータ | 全体 | 一部（Top-K） |
 | 方針 | 全パラメータの使用 | 必要な部分の選択 |
-| 計算量 | $O(N)$ | $O(K)$ （ $K \ll N$ ） |
-| 表現容量 | パラメータ数に比例 | パラメータ数の $N$ 倍（ $N$ : Expert数） |
+| 計算量（Expert 1つ分を単位とする） | 約 $N$ | 約 $K$ （ $K < N$ ） |
+| 総パラメータ数（同上） | $N$ | $N$ |
 
 ### ルーティングとしての動的剪定
 
@@ -226,7 +231,7 @@ MoEの一つの**解釈的仮説**として、各Expertが高次元空間の中�
 > - **学習条件依存**：Expert間の分化の程度は、補助損失（Load Balancing Loss）、学習率、データ分布、モデルサイズなどに強く依存する。
 > - **測定の困難**：「Expert間の直交性」を定量的に測定する方法自体が研究課題である。
 >
-> 一部の研究（[Kudugunta et al., 2021](#ref-kudugunta2021)）では学習が進むとExpert間の類似度が下がる傾向が観察されているが、これが普遍的かつ「直交部分空間への分離」を意味するかは未解明である。
+> 多言語翻訳のMoEでは、復号側のExpertの選ばれ方が言語によって少しずつ異なり、近い言語どうしでは似ると報告されている（[Kudugunta et al., 2021](#ref-kudugunta2021)）。これは担当の偏りを示すが、「直交部分空間への分離」を示すものではない。
 
 ### より現実的なMoE解釈
 
@@ -264,7 +269,7 @@ Expert4: ██ (4%)
 - 大部分のパラメータが未使用のまま
 
 **幾何学的解釈**：
-表現空間が一部の部分空間（または領域）に**縮退**し、高次元空間の大部分が未使用になる。これは[第13回](13.md)で扱った「次元崩壊」の変種である。
+ルーターによる入力空間の分割が偏り、一部のExpertの担当領域が大部分を占める状態と見なせる。偏るのはExpertの使われ方であり、表現そのものが低次元につぶれる「次元崩壊」とは別の現象である。
 
 #### 対策：Load Balancing Loss（負荷分散損失）
 
@@ -280,7 +285,7 @@ $$\mathcal{L} _{\text{balance}} = \alpha \cdot N _{\text{experts}} \cdot \sum _{
 - $\alpha$ : バランス係数
 
 > [!NOTE]
-> **記号の揺れについて**：文献によって、 $f_i$ を「importance（確率質量の総和）」、 $p_i$ を「load（割当トークン比率）」と逆に定義する場合もある。要点は「**実測の負荷** × **期待される重要度** の積を最小化する」ことであり、記号より概念が重要である。
+> **用語について**：Shazeer et al. (2017) は、ルーティングの重みの合計をimportance、割り当てられたトークン数にあたる量をloadと呼び分けている。文献によって記号は異なるので、「確率」と「割当て数」のどちらを指すかを確認する必要がある。
 
 **仕組み**：
 
@@ -288,21 +293,15 @@ $$\mathcal{L} _{\text{balance}} = \alpha \cdot N _{\text{experts}} \cdot \sum _{
 - この項を損失に加えることで、集中に対してペナルティを与える
 - 訓練中に、負荷を分散させる方向へルーターが学習される
 
-> [!WARNING]
-> 上記は概念を示すための簡略形であり、この式をそのまま実装に使用してはならない。実際の論文では：
->
-> - バッチ内での補助損失として定義
-> - importance loss と load loss を分けて定義
-> - Expertごとの確率分布の扱い
-> - バッチサイズとの関係
-> など、より精緻な形式が用いられている。実装には原論文を必ず参照されたい。
+> [!NOTE]
+> この式は、Switch Transformerの補助損失と同じ形である。 $f_i$ はトークンの割当て先を数えた値なので微分できず、勾配は $p_i$ を通じて流れる。Top-1 routingでの定義なので、一つのトークンを複数のExpertに割り当てる場合は、 $f_i$ の数え方を決め直す必要がある。Shazeer et al. (2017) の元の設計では、importanceとloadのばらつきを別々の損失で抑えていた（[Shazeer et al., 2017](#ref-shazeer2017)）。
 
 **幾何学的解釈**：
-Load Balancing Lossは、入力空間の分割を均等化するよう促す**正則化**である。表現空間が特定の部分空間に縮退することを防ぎ、高次元空間を均等に使うよう促す。
+Load Balancing Lossは、入力空間の分割を均等化するよう促す**正則化**である。各Expertの担当領域に入るトークン数がそろう方向へ、ルーターを導く。
 
 #### 他の対策
 
-- **Capacity Factor**：各Expertが受け入れるトークン数に上限を設ける。上限を超えたトークンは他のExpertに割り当てられる。
+- **Capacity Factor**：各Expertが受け入れるトークン数に上限を設ける。Switch Transformerでは、上限を超えたトークンはExpertで処理されず、残差接続を通ってそのまま次の層へ進む（[Fedus et al., 2022](#ref-fedus2022)）。係数を大きくすると、あふれは減るが、計算とメモリの無駄が増える。
 - **Expert Choice Routing**（[Zhou et al., 2022](#ref-zhou2022)）：トークンがExpertを選ぶのではなく、ExpertがトークンをTop-K選択する。
 - **Shared Expert**：すべての入力に対して常に活性化する共通Expertを設ける（[Dai et al., 2024](#ref-dai2024)）。共通知識の重複を防ぎつつ、専門化を促進。Shared Expertは負荷分散の直接的な手段ではないが、専門Expertの役割を明確化する効果がある。
 
@@ -310,16 +309,16 @@ Load Balancing Lossは、入力空間の分割を均等化するよう促す**�
 
 本資料の実装ノートセクション（後述）で提示した[MoEの簡略実装](#moeの簡略実装)には、Load Balancing Lossが**含まれていない**。これは教育目的の簡略化である。
 
-実際のMoE（Mixtral、Switch Transformer、DeepSeek-V3等）では、この補助損失が訓練の安定性と性能を左右する。Load Balancing Lossや類似の負荷分散機構なしで訓練すると、**ルーティング崩壊が発生しやすく**、実運用規模では何らかの負荷分散機構（補助損失、ルーターバイアス調整、Capacity Factor等）が**重要**となる。
+実際のMoEの学習では、負荷分散の方法が訓練の安定性と性能を左右する。負荷分散機構なしで訓練すると、**ルーティング崩壊が発生しやすく**、実運用規模では何らかの負荷分散機構（補助損失、ルーターバイアス調整、Capacity Factor等）が**重要**となる。
 
 > [!NOTE]
-> **負荷分散の多様性**：Load Balancing Lossは代表的な手法だが、唯一の解ではない。ルーター設計、初期化、Top-Kの選び方、Capacity Factorの調整などでも負荷分散に影響する。近年は「補助損失なし／弱い補助損失」でも負荷を保つ手法の研究もある（[He et al., 2024](#ref-he2024)）。
+> **負荷分散の多様性**：Load Balancing Lossは代表的な手法だが、唯一の解ではない。ルーター設計、初期化、Top-Kの選び方、Capacity Factorの調整などでも負荷分散に影響する。例えば、補助損失の代わりに、Expertごとのバイアスを負荷に応じて調整する手法がある（[He et al., 2024](#ref-he2024)）。補助損失の勾配が、本来の学習を妨げるのを避けるためである。
 
 ## スパース性（疎性）の幾何学：条件依存の有効性
 
 ### 高次元空間の「空虚さ」
 
-ここまでの剪定は、いずれも「無関係な部分は捨てても構わない」という判断に支えられていた。この判断が成り立つ条件を確認する。
+ここまでの剪定は、いずれも「関係の薄い部分は捨てても構わない」という判断に支えられていた。この判断が成り立つ条件を確認する。
 
 [第2回](02.md)と[第13回](13.md)で繰り返し述べてきたように、高次元空間ではランダムベクトル同士が**ほぼ直交**する。
 
@@ -327,11 +326,11 @@ $d$ 次元単位球面上で一様ランダムに選んだ2つのベクトル $\
 
 $$\mathbb{E}[\mathbf{u}^\top \mathbf{v}] = 0, \quad \text{Var}[\mathbf{u}^\top \mathbf{v}] = \frac{1}{d}$$
 
-これは、高次元空間のほとんどの方向が**互いに無関係**であることを意味する。言い換えれば、 **空間のほとんどが「空」** である。
+つまり、一様ランダムに選んだ方向どうしは、ほとんどの場合ほぼ直交する。有限個のデータ点で高次元空間を埋め尽くすこともできないので、 **空間のほとんどは「空」** である。ただし、これはランダムなベクトルの性質であり、学習された表現の方向が互いに無関係だという意味ではない。
 
 ### スパース化の有効性：条件依存
 
-空間の大半が空であるなら、そこを計算に含める利点も小さくなる。この性質から、**特定の条件下で**スパース化が有効になる可能性が示唆される：
+入力ごとに必要な情報が一部の特徴に限られるなら、残りを計算に含める利点は小さい。直交性だけからスパース化の利点は導けないが、**特定の条件下では**有効になりうる：
 
 > [!NOTE]
 > **スパース化が有効となる条件（例）**：
@@ -422,7 +421,7 @@ Token2: L1 → L2 → L3 → L4    （全層通過）
 Token3: L1 → skip → skip → L4 （L2, L3をスキップ）
 ```
 
-幾何学的には、トークンの「変換の深さ」を剪定している。重要なトークンは深く処理され、周辺的なトークンは浅い処理で済ませる。
+幾何学的には、トークンの「変換の深さ」を剪定している。各ブロックで処理するトークンの数はあらかじめ決めておき、どのトークンを処理するかを学習したルーターが選ぶ。選ばれなかったトークンは、残差接続を通ってそのまま次へ進む。
 
 ### 共通の観点で整理する
 
@@ -466,7 +465,7 @@ Token3: L1 → skip → skip → L4 （L2, L3をスキップ）
 2. **条件依存性**：「スパース化が常に有効」ではなく、データ、タスク、モデルに依存。Dense表現が有利な場合もある。
 3. **理想化と現実**：MoEの「直交部分空間」仮説は理想化されたモデル。実際は部分的重なりや共有専門性が存在。
 4. **ルーティング崩壊**：MoEでは特定Expertへの集中が問題となりやすく、Load Balancing Loss等の負荷分散機構が重要。ただし、ルーター設計や初期化などでも影響を受ける。
-5. **記号の揺れ**：Load Balancing Lossの $f_i, p_i$ の定義は文献により入れ替わる。概念（load/importance）が重要。
+5. **用語の確認**：負荷分散の式では、実際の割当て数（load）と、ルーティング確率（importance）を区別する。
 
 **本Appendixが達成すること**：AttentionとMoEを「選択的処理」という共通原理で理解する／効率化技術（LoRA, MoD）を共通の観点で整理する／高次元空間の性質とスパース化の関係を直感的に把握する。本資料は「正解」を示すものではなく「見方」を提供するものであり、この視点が有用かどうかは読者が扱う問題、データ、モデルに依存する。
 
@@ -493,17 +492,15 @@ Token3: L1 → skip → skip → L4 （L2, L3をスキップ）
 > **教育目的のコード**：以下の`topk_reweighting_attention`は、「情報的剪定（重み付け）」と「計算的剪定（省略）」の違いを示すための教育的実装である。実際には以下の理由で実用的でない：
 >
 > 1. **全体のスコア行列を計算**している（O(n²)の計算は省略されていない）
-> 2. **ゼロ行列を作ってscatter**する実装は、メモリ効率が悪く、標準実装より遅い可能性が高い
+> 2. **ゼロ行列を作ってscatter**する実装は、メモリ効率が悪い
 > 3. 真のSparse Attentionには、専用のカーネル（CUDA実装）やCSR等のスパースデータ構造が必要
 >
-> 本コードの目的は「Top-K選択の概念」を示すことであり、性能改善ではない。速度比較は意味を持たない。
+> 本コードの目的は「Top-K選択の概念」を示すことであり、性能改善ではない。
 
 <details>
 <summary>コード例: appendix3_topk_reweighting_attention.py</summary>
 
 ```appendix3_topk_reweighting_attention.py
-import time
-
 import torch
 
 
@@ -521,7 +518,6 @@ def topk_reweighting_attention(Q, K, V, k=10):
 
     注意：このコードは計算を省略していない（全スコアを計算している）。
     真の計算的剪定には、スコア計算自体をスキップする必要がある。
-    実行速度は標準実装と同等か、むしろ遅い可能性が高い。
     """
     d_k = Q.size(-1)
     scores = torch.matmul(Q, K.transpose(-2, -1)) / (d_k**0.5)  # ← 全計算（省略なし）
@@ -537,35 +533,27 @@ def topk_reweighting_attention(Q, K, V, k=10):
     return output
 
 
-# ベンチマーク（参考：速度比較は意味を持たない）
+# 使用例
+torch.manual_seed(0)
 batch_size, num_heads, seq_len, d_k = 2, 8, 512, 64
-Q = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
-K = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
-V = torch.randn(batch_size, num_heads, seq_len, d_k, device="cuda")
+Q = torch.randn(batch_size, num_heads, seq_len, d_k)
+K = torch.randn(batch_size, num_heads, seq_len, d_k)
+V = torch.randn(batch_size, num_heads, seq_len, d_k)
 
-# 標準Attention
-start = time.time()
-out1 = standard_attention(Q, K, V)
-torch.cuda.synchronize()
-time1 = time.time() - start
+out_dense = standard_attention(Q, K, V)
+out_topk = topk_reweighting_attention(Q, K, V, k=32)
+out_all = topk_reweighting_attention(Q, K, V, k=seq_len)
 
-# Top-K重み付け (k=32) - 教育目的実装
-start = time.time()
-out2 = topk_reweighting_attention(Q, K, V, k=32)
-torch.cuda.synchronize()
-time2 = time.time() - start
-
-print(f"Standard Attention: {time1:.4f}s")
-print(f"Top-K Reweighting (k=32, 教育実装): {time2:.4f}s")
-print("Note: 教育実装は標準実装と同等か、むしろ遅い可能性が高い")
-print("      真の高速化には専用カーネルが必要")
+print(f"残す接続の割合: {32 / seq_len:.1%}")
+print(f"標準Attentionとの相対誤差 (k=32): {(out_topk - out_dense).norm() / out_dense.norm():.2f}")
+print(f"kを系列長にすると一致: {torch.allclose(out_all, out_dense, atol=1e-5)}")
 ```
 
 </details>
 
 ### MoEの簡略実装
 
-ルーティングとTop-K選択の骨格だけを取り出すと、以下のようになる。
+ルーティングとTop-K選択の骨格だけを取り出すと、以下のようになる。このコードは全トークンを全Expertに通してからマスクするので、計算は減らない。実際のMoEは、割り当てられたトークンだけをExpertに渡して計算を省く。
 
 <details>
 <summary>コード例: appendix3_simple_moe.py</summary>
@@ -579,10 +567,10 @@ import torch.nn.functional as F
 class SimpleMoE(nn.Module):
     """教育目的のMoE実装"""
 
-    def __init__(self, d_model, num_experts=8, expert_capacity=2, expert_hidden=2048):
+    def __init__(self, d_model, num_experts=8, top_k=2, expert_hidden=2048):
         super().__init__()
         self.num_experts = num_experts
-        self.expert_capacity = expert_capacity
+        self.top_k = top_k
 
         # ルーター
         self.router = nn.Linear(d_model, num_experts)
@@ -604,16 +592,16 @@ class SimpleMoE(nn.Module):
         router_probs = F.softmax(router_logits, dim=-1)
 
         # Top-K選択
-        topk_probs, topk_indices = torch.topk(router_probs, k=self.expert_capacity, dim=-1)
+        topk_probs, topk_indices = torch.topk(router_probs, k=self.top_k, dim=-1)
         topk_probs = topk_probs / topk_probs.sum(dim=-1, keepdim=True)  # 再正規化
 
         # Expert計算（簡略化: バッチ処理を省略）
         output = torch.zeros_like(x)
-        for i in range(self.expert_capacity):
+        for i in range(self.top_k):
             expert_idx = topk_indices[..., i]  # [batch, seq_len]
             expert_weight = topk_probs[..., i].unsqueeze(-1)  # [batch, seq_len, 1]
 
-            # 各Expertの出力を加重和（実装簡略化）
+            # 選ばれたトークンの出力だけを足す（全トークンを計算しているので、計算は減らない）
             for e in range(self.num_experts):
                 mask = (expert_idx == e).unsqueeze(-1)  # [batch, seq_len, 1]
                 expert_out = self.experts[e](x)
@@ -623,7 +611,7 @@ class SimpleMoE(nn.Module):
 
 
 # 使用例
-moe = SimpleMoE(d_model=512, num_experts=8, expert_capacity=2)
+moe = SimpleMoE(d_model=512, num_experts=8, top_k=2)
 x = torch.randn(2, 10, 512)  # [batch=2, seq_len=10, d_model=512]
 out = moe(x)
 print(f"Input shape: {x.shape}, Output shape: {out.shape}")
@@ -659,11 +647,11 @@ print(f"Input shape: {x.shape}, Output shape: {out.shape}")
 - <a id="ref-dai2024"></a>Dai, D., et al. (2024). DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. *ACL 2024*, 1280–1297. arXiv: [2401.06066](https://arxiv.org/abs/2401.06066)
     - 細粒度Expert + 共有Expertの設計。
 - <a id="ref-kudugunta2021"></a>Kudugunta, S., et al. (2021). Beyond Distillation: Task-level Mixture-of-Experts for Efficient Inference. *Findings of EMNLP 2021*. arXiv: [2110.03742](https://arxiv.org/abs/2110.03742)
-    - Expert間の類似度に関する実験的観察。
+    - タスク単位でExpertを選ぶMoE。言語ごとのExpertの選ばれ方を分析。
 - <a id="ref-zhou2022"></a>Zhou, Y., et al. (2022). Mixture-of-Experts with Expert Choice Routing. *NeurIPS 2022*. arXiv: [2202.09368](https://arxiv.org/abs/2202.09368)
     - Expert Choice Routing（ExpertがトークンをTop-K選択）の提案。ルーティング崩壊への対策の一つ。
 - <a id="ref-he2024"></a>He, X., et al. (2024). Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts. arXiv: [2408.15664](https://arxiv.org/abs/2408.15664)
-    - 補助損失なしでも負荷分散を実現する手法の提案。Load Balancing Lossの代替アプローチの研究例。
+    - 補助損失を使わず、Expertごとのバイアスの調整で負荷を分散する手法の提案。
 
 ### 効率化手法
 
