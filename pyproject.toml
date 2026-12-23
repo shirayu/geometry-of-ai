@@ -13,6 +13,21 @@ dev = [
   "pytest>=9.0.3",
   "ruff >=0.13.0",
 ]
+# 第9回の数値テスト用。通常の uv sync では入らない（task test:ch09 で使う）。
+ch09 = [
+  "matplotlib>=3.10",
+  "numpy>=2.3",
+  "torch>=2.9",
+]
+
+# CI で CUDA 版をダウンロードしないよう、torch は CPU 版の配布元に固定する。
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.setuptools]
 packages = []

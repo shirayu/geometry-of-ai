@@ -68,6 +68,5 @@ tasks:
     desc: Run chapter 9 sampling tests with CPU PyTorch
     env:
       MPLBACKEND: Agg
-      UV_TORCH_BACKEND: cpu
     cmds:
-      - uv run --with torch --with numpy --with matplotlib python -m pytest -q tests/test_ch09_sampling.py
+      - uv run --locked --group ch09 python -m pytest -q tests/test_ch09_sampling.py
