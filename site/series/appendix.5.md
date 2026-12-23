@@ -93,7 +93,7 @@ e-接続とm-接続は、実は連続的なパラメータ $\alpha$ を持つ接
 
 ### $\alpha$ -接続の定義
 
-統計多様体 $\mathcal{S}$ 上の $\alpha$ -接続 $\nabla^{(\alpha)}$ は、実数パラメータ $\alpha \in \mathbb{R}$ によって連続的にパラメトライズされる接続の族である。Fisher計量 $g$ とAmariの $\alpha$ -接続（[Amari & Nagaoka, 2000](#ref-amari2000)）の関係は、以下の式で定められる：
+統計多様体 $\mathcal{S}$ 上の $\alpha$ -接続 $\nabla^{(\alpha)}$ は、実数パラメータ $\alpha \in \mathbb{R}$ によって連続的にパラメトライズされる接続の族である。Fisher計量 $g$ とAmariの $\alpha$ -接続（[Nielsen, 2020](#ref-nielsen2020)）の関係は、以下の式で定められる：
 
 $$g(\nabla^{(\alpha)}_X Y, Z) = g(\nabla^{(0)}_X Y, Z) - \frac{\alpha}{2} T(X, Y, Z)$$
 
@@ -316,5 +316,5 @@ e-接続とm-接続、そして両者を繋ぐ $\alpha$ -接続。この双対�
 
 ### 情報幾何学の基礎
 
-- <a id="ref-amari2000"></a>Amari, S., & Nagaoka, H. (2000). *Methods of Information Geometry*. Translations of Mathematical Monographs, Vol. 191. American Mathematical Society. DOI: [10.1090/mmono/191](https://doi.org/10.1090/mmono/191)
-    - $\alpha$ -接続、e-接続/m-接続の双対構造を体系的に定式化した基本文献。本Appendixの中心的な参照元。
+- <a id="ref-nielsen2020"></a>Nielsen, F. (2020). An Elementary Introduction to Information Geometry. *Entropy*, 22(10), 1100. DOI: [10.3390/e22101100](https://doi.org/10.3390/e22101100)
+    - $\alpha$ -接続（3.4節）と、確率分布族上のe-接続、m-接続（3.9節）を順に定義する解説論文。無料で読める。

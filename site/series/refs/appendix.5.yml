@@ -1,6 +1,6 @@
 categories:
 - title: 情報幾何学の基礎
   entries:
-  - key: amari2000
+  - key: nielsen2020
     note:
-    - $\alpha$ -接続、e-接続/m-接続の双対構造を体系的に定式化した基本文献。本Appendixの中心的な参照元。
+    - $\alpha$ -接続（3.4節）と、確率分布族上のe-接続、m-接続（3.9節）を順に定義する解説論文。無料で読める。
