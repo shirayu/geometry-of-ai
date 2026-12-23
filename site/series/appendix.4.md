@@ -313,14 +313,14 @@ $$D_{\text{KL}}(p_\theta \| p_{\theta+d\theta}) \approx \frac{1}{2} d\theta^\top
 
 ### 数値例：正規分布の場合
 
-正規分布 $\mathcal{N}(\mu, \sigma^2)$ のフィッシャー情報行列は、解析的に求められる：
+正規分布 $\mathcal{N}(\mu, \sigma^2)$ のフィッシャー情報行列は、解析的に求められる。パラメータを平均 $\mu$ と標準偏差 $\sigma$ にとると、次の形になる：
 
-$$F = \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\\\ 0 & \frac{2}{\sigma^4} \end{pmatrix}$$
+$$F = \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\\\ 0 & \frac{2}{\sigma^2} \end{pmatrix}$$
 
 これは以下を意味する：
 
 - 分散 $\sigma^2$ が小さいほど、平均 $\mu$ への感度が高い（ $F_{\mu\mu} = 1/\sigma^2$ ）
-- 分散 $\sigma^2$ への感度は、さらに急峻に増加する（ $F_{\sigma\sigma} = 2/\sigma^4$ ）
+- 標準偏差 $\sigma$ への感度も同じ割合で増え、平均への感度の2倍になる（ $F_{\sigma\sigma} = 2/\sigma^2$ ）
 
 分散が小さい（鋭い）分布ほど、パラメータの変化に敏感である。
 
@@ -338,7 +338,7 @@ $$F = \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\\\ 0 & \frac{2}{\sigma^4} \end{pm
 
 正規分布の場合と同様、vMF分布でも：
 
-$$F_{\boldsymbol{\mu}\boldsymbol{\mu}} \propto \kappa \quad \text{（高次元極限）}$$
+$$F_{\boldsymbol{\mu}\boldsymbol{\mu}} \propto \kappa \quad \text{（ $\kappa$ が大きい極限）}$$
 
 つまり、集中度 $\kappa$ が大きいほど、平均方向 $\boldsymbol{\mu}$ への感度が高くなる。[第7回](07.md)で「解像度を上げる（ $\kappa$ を無限大から有限に）」ことで得た不確実性の情報は、パラメータ空間の幾何（フィッシャー計量）に直接反映されている。
 
@@ -372,12 +372,12 @@ $$\theta_{t+1} = \theta_t - \eta F(\theta_t)^{-1} \nabla_\theta \mathcal{L}$$
 
 自然勾配法は、以下のような幾何学的解釈を持つ：
 
-- **通常の勾配**：パラメータ空間（地図）での最急降下方向（ユークリッド計量）
-- **自然勾配**：統計多様体（実際の地形）での最急降下方向（フィッシャー計量）
+- **通常の勾配と逆の方向**：パラメータ空間（地図）での最急降下方向（ユークリッド計量）
+- **自然勾配と逆の方向**：統計多様体（実際の地形）での最急降下方向（フィッシャー計量）
 
 [第7回](07.md)との関連で言い換えれば：
 
-**通常の勾配法**は、「パラメータの数値（ $\boldsymbol{\mu}$ や $\kappa$ という座標）をどれだけ変えるか」を基準にする。地図上で等距離に見える2つの移動が選ばれる。
+**通常の勾配法**は、「パラメータの数値（ $\boldsymbol{\mu}$ や $\kappa$ という座標）をどれだけ変えるか」を基準にする。地図上で同じ長さの移動は、同じ大きさの変化とみなされる。
 
 **自然勾配法**は、「表現空間での分布の形（霧）がどれだけ変わるか」を基準にする。つまり、KLダイバージェンスの意味で一定の変化量を実現するように、パラメータの更新幅を調整する。
 
@@ -606,11 +606,11 @@ import torch
 def fisher_information_gaussian(mu, sigma):
     """正規分布のフィッシャー情報行列（解析的）
 
-    N(mu, sigma^2) のフィッシャー情報行列:
+    N(mu, sigma^2) の (mu, sigma) に関するフィッシャー情報行列:
     [[1/sigma^2, 0],
-     [0, 2/sigma^4]]
+     [0, 2/sigma^2]]
     """
-    return torch.tensor([[1 / sigma**2, 0], [0, 2 / sigma**4]])
+    return torch.tensor([[1 / sigma**2, 0], [0, 2 / sigma**2]])
 
 
 # 異なる分散での比較
@@ -620,13 +620,13 @@ for sigma in sigmas:
     fisher = fisher_information_gaussian(mu=0.0, sigma=sigma)
     print(f"σ={sigma}:")
     print(f"  F_μμ = {fisher[0, 0]:.4f} (平均への感度)")
-    print(f"  F_σσ = {fisher[1, 1]:.4f} (分散への感度)")
+    print(f"  F_σσ = {fisher[1, 1]:.4f} (標準偏差への感度)")
     print()
 
 # 出力例:
 # σ=0.5:
 #   F_μμ = 4.0000 (平均への感度)  ← 分散が小さいほど感度が高い
-#   F_σσ = 32.0000 (分散への感度)
+#   F_σσ = 8.0000 (標準偏差への感度)
 #
 # σ=1.0:
 #   F_μμ = 1.0000
@@ -634,7 +634,7 @@ for sigma in sigmas:
 #
 # σ=2.0:
 #   F_μμ = 0.2500  ← 分散が大きいと感度が低い
-#   F_σσ = 0.1250
+#   F_σσ = 0.5000
 ```
 
 </details>

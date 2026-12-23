@@ -270,7 +270,7 @@ $$d(\mathbf{v}_A, \mathbf{v}_B) + d(\mathbf{v}_B, \mathbf{v}_C) \geq d(\mathbf{v
 > 推論時には **偽の極小値（shallow attractor）** として顕在化する。
 
 **予告：**
-続編「情報幾何学とAIの動態論」[第8回](08.md)では、Chain of Thoughtのエネルギー地形を扱う。
+続編「情報幾何学とAIの動態論」では、Chain of Thoughtのエネルギー地形を扱う。
 そこでは「浅い谷にトラップされる＝ハルシネーション」という診断を、動的システムの言葉で描写する。
 
 本Appendixで述べた「誤信念の表出」は、動態論では次のように翻訳される：

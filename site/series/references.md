@@ -66,7 +66,7 @@
     - 数学的基礎
 - Bronstein et al., "Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges" (arXiv:2104.13478, 2021)
 
-## 最新動向（2024-2025年）
+## 非ユークリッド・混合曲率の設計例
 
 - Chlenski et al., "Mixed-Curvature Decision Trees and Random Forests" (ICML 2025)
 - Fein-Ashley et al., "HVT: A Comprehensive Vision Framework for Learning in Non-Euclidean Space" (arXiv:2409.16897, 2024)
