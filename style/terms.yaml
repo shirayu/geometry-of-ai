@@ -65,6 +65,6 @@ rules:
     allow_line_pattern: '測度論'
 
   - id: no-em-dash
-    description: "U+2014（—）は使用禁止。括弧書き・読点・文の分割で言い換える（表の該当なしは -）"
-    pattern: '—'
+    description: "U+2014 は使用禁止。括弧書き・読点・文の分割で言い換える（表の該当なしは -）"
+    pattern: '\u2014'
     scope: any

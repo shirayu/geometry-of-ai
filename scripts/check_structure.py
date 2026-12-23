@@ -12,8 +12,8 @@
   ## 参考文献
 
 例外:
-  15.md       — 次回予告・実装ノートなし（最終回）。波ダッシュのみチェック。
-  appendix.*  — 注意事項・次回予告なし。まとめ副題・実装ノート副題・参考文献のみチェック。
+  15.md       - 次回予告・実装ノートなし（最終回）。波ダッシュのみチェック。
+  appendix.*  - 注意事項・次回予告なし。まとめ副題・実装ノート副題・参考文献のみチェック。
 """
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ def check_file(path: Path) -> list[str]:
             errors.append(f"{path}: ## 参考文献 セクションが見つかりません")
         if summary_i is not None and ref_i is not None and summary_i >= ref_i:
             errors.append(
-                f"{path}: セクション順が不正 — まとめ({summary_i + 1}行目) が"
+                f"{path}: セクション順が不正 - まとめ({summary_i + 1}行目) が"
                 f" 参考文献({ref_i + 1}行目) より後にあります"
             )
         return errors
@@ -143,7 +143,7 @@ def check_file(path: Path) -> list[str]:
     for (a_name, a_i), (b_name, b_i) in zip(order, order[1:], strict=False):
         if a_i >= b_i:
             errors.append(
-                f"{path}: セクション順が不正 — {a_name}({a_i + 1}行目) が {b_name}({b_i + 1}行目) より後にあります"
+                f"{path}: セクション順が不正 - {a_name}({a_i + 1}行目) が {b_name}({b_i + 1}行目) より後にあります"
             )
 
     return errors

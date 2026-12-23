@@ -140,7 +140,7 @@ html.hide-toc .VPDoc.has-aside .content-container {
     display: none !important;
 }
 
-/* h2: section — 下線のみ、表示専用の連番付き */
+/* h2: section - 下線のみ、表示専用の連番付き */
 .vp-doc {
     counter-reset: vp-h2;
 }
@@ -205,7 +205,7 @@ html.no-h2-counter .VPDocAsideOutline .root > li > .outline-link::before {
     content: none;
 }
 
-/* h3: subsection — 左ボーダー細め */
+/* h3: subsection - 左ボーダー細め */
 .vp-doc h3 {
     margin-top: 2.25rem;
     margin-bottom: 0.75rem;
@@ -214,7 +214,7 @@ html.no-h2-counter .VPDocAsideOutline .root > li > .outline-link::before {
     border-bottom: none;
 }
 
-/* h4: subsubsection — ブランドカラーのテキスト + 下線ドット */
+/* h4: subsubsection - ブランドカラーのテキスト + 下線ドット */
 .vp-doc h4 {
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
