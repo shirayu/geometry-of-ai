@@ -29,7 +29,7 @@ def beam_search(
         beam_width: ビーム幅
         max_length: 最大生成長
         eos_token_id: 終了トークンID
-        length_penalty: 長さペナルティ（>1で長い系列を好む）
+        length_penalty: 長さペナルティの指数（0で補正なし、1で1トークンあたりの平均、大きいほど長い系列が有利）
 
     Returns:
         best_hypothesis: 最良の仮説

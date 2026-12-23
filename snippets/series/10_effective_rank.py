@@ -2,14 +2,16 @@ import numpy as np
 import torch
 
 
-def compute_effective_rank(embeddings, eps=1e-10):
+def compute_effective_rank(embeddings, eps=1e-10, use_variance=False):
     """埋め込み行列の有効ランクを計算
 
     有効ランク = exp(entropy of normalized singular values)
+    use_variance=True のときは、特異値の代わりに特異値の二乗（分散に比例）を正規化する
 
     Args:
         embeddings: 埋め込み行列 [n_samples, dim]
         eps: 数値安定性のための小さな値
+        use_variance: 特異値の二乗を使うかどうか
 
     Returns:
         effective_rank: 有効ランク（スカラー）
@@ -22,7 +24,8 @@ def compute_effective_rank(embeddings, eps=1e-10):
     U, S, Vh = torch.linalg.svd(embeddings_centered, full_matrices=False)
 
     # 特異値を正規化（確率分布に）
-    S_normalized = S / (S.sum() + eps)
+    weights = S**2 if use_variance else S
+    S_normalized = weights / (weights.sum() + eps)
 
     # エントロピー計算（0を避けるためにeps追加）
     entropy = -(S_normalized * torch.log(S_normalized + eps)).sum()
@@ -44,6 +47,7 @@ def analyze_collapse(embeddings, threshold_ratio=0.9):
         analysis: 分析結果の辞書
     """
     eff_rank, singular_values = compute_effective_rank(embeddings)
+    eff_rank_variance, _ = compute_effective_rank(embeddings, use_variance=True)
 
     # 累積寄与率
     total_variance = (singular_values**2).sum()
@@ -57,6 +61,7 @@ def analyze_collapse(embeddings, threshold_ratio=0.9):
 
     analysis = {
         "effective_rank": eff_rank,
+        "effective_rank_variance": eff_rank_variance,
         "nominal_rank": len(singular_values),
         "rank_ratio": eff_rank / len(singular_values),
         "dims_for_90_percent": dims_for_threshold,
@@ -80,6 +85,7 @@ def diagnose_collapse(analysis):
     rank_ratio = analysis["rank_ratio"]
     dominance = analysis["top_singular_dominance"]
 
+    # この閾値はデモ用の目安であり、確立した基準ではない
     if rank_ratio < 0.1:
         severity = "重度"
     elif rank_ratio < 0.3:
@@ -93,6 +99,7 @@ def diagnose_collapse(analysis):
 Dimensional Collapse 診断結果:
 ================================
 有効ランク: {analysis["effective_rank"]:.1f} / {analysis["nominal_rank"]} 次元
+有効ランク（特異値の二乗）: {analysis["effective_rank_variance"]:.1f}
 ランク比率: {rank_ratio:.2%}
 90%分散に必要な次元: {analysis["dims_for_90_percent"]}
 最大特異値の支配度: {dominance:.2%}
@@ -102,10 +109,10 @@ Dimensional Collapse 診断結果:
 
     if severity != "なし":
         diagnosis += """
-推奨対策:
-- 正則化の見直し（weight decay, dropout）
-- 対照学習の導入
-- バッチ正規化の確認
+確認すること:
+- 下流タスクの性能も下がっているか（有効ランクの低下だけでは悪化と判断できない）
+- データ拡張が強すぎないか（対照学習の場合）
+- 弱いノイズの影響で、特異値による有効ランクが大きめに出ていないか
 """
 
     return diagnosis
