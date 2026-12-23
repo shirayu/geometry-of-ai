@@ -39,6 +39,7 @@
     - `40`行未満: 原則そのまま表示（同一文書内の一貫性が必要なら折りたたみ可）
     - 行数判定は `task lint:snippet_lines` を使用（`lint:snippets` で同期が取れていることが前提）
 - 参考文献
+    - 論文に基づく記述の執筆・レビュー時は、[技術レビュー](./STYLE_GUIDE.md#技術レビュー)の「論文に基づく記述の検証」に従い、原論文の本文と照合する。
     - 各章の `## 参考文献` と `references.md` は生成物。直接編集せず `references.bib` と `site/series/refs/*.yml` を編集して `task references:apply`
     - 本文の引用は全角（著者, 年）形式で、章の参考文献リストと双方向一致が必須（`task lint` の `references` / `citations` が検査）
 
