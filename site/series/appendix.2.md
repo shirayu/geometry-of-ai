@@ -178,7 +178,7 @@ $$d(\mathbf{v}_A, \mathbf{v}_C) \leq d(\mathbf{v}_A, \mathbf{v}_B) + d(\mathbf{v
 > 外部の参照（世界知識）が必要。
 
 > [!NOTE]
-> TDAのBetti数は「穴の存在」を検出するが（[Carlsson, 2009](#ref-carlsson2009)）、それが「論理矛盾」である保証はない。
+> TDAのBetti数は「穴の存在」を検出するが（[Carlsson, 2009](#ref-carlsson2009); [Chazal & Michel, 2021](#ref-chazal2021)）、それが「論理矛盾」である保証はない。
 > 幾何学的な「穴」と論理的な「矛盾」の対応関係は、研究途上の仮説である。
 
 ## 確信した嘘（Confident Lies）: ハルシネーションの2類型
@@ -382,6 +382,8 @@ $$d(\mathbf{v}_A, \mathbf{v}_C) \leq d(\mathbf{v}_A, \mathbf{v}_B) + d(\mathbf{v
     - 最近傍2点の距離比のみを使う最小情報量での内在次元推定（TWO-NN法）。
 - <a id="ref-carlsson2009"></a>Carlsson, G. (2009). Topology and Data. *Bulletin of the American Mathematical Society*, 46(2), 255–308. DOI: [10.1090/S0273-0979-09-01249-X](https://doi.org/10.1090/S0273-0979-09-01249-X)
     - TDAの創始者による解説論文。データ解析へのトポロジー応用の動機と基本概念を説明。
+- <a id="ref-chazal2021"></a>Chazal, F., & Michel, B. (2021). An Introduction to Topological Data Analysis: Fundamental and Practical Aspects for Data Scientists. *Frontiers in Artificial Intelligence*, 4. DOI: [10.3389/frai.2021.667963](https://doi.org/10.3389/frai.2021.667963)
+    - TDAの入門的な解説論文。ホモロジー、Betti数、パーシステントホモロジーを定義から説明する。無料で読める。
 - <a id="ref-koh2017"></a>Koh, P. W., & Liang, P. (2017). Understanding Black-box Predictions via Influence Functions. *ICML 2017*, 1885–1894. arXiv: [1703.04730](https://arxiv.org/abs/1703.04730)
     - 影響関数による個別訓練データの予測への寄与を定量化。データ品質評価の理論的基礎。
 - <a id="ref-paul2021"></a>Paul, M., Ganguli, S., & Dziugaite, G. K. (2021). Deep Learning on a Data Diet: Finding Important Examples Early in Training. *NeurIPS 2021*. arXiv: [2107.07075](https://arxiv.org/abs/2107.07075)
