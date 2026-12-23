@@ -659,16 +659,16 @@ y = torch.bernoulli(torch.sigmoid(X @ w_true))
 def train(natural, lr, steps=100):
     """2パラメータのロジスティック回帰を学習し、損失の推移を返す"""
     w = torch.zeros(2)
-    losses = []
+    losses = [F.binary_cross_entropy_with_logits(X @ w, y).item()]  # 更新前の損失
     for _ in range(steps):
         p = torch.sigmoid(X @ w)
-        losses.append(F.binary_cross_entropy_with_logits(X @ w, y).item())
         grad = X.T @ (p - y) / len(y)
         if natural:
             # フィッシャー情報行列: F = E[p(1-p) x x^T]
             fisher = (X * (p * (1 - p)).unsqueeze(1)).T @ X / len(y)
             grad = torch.linalg.solve(fisher, grad)
         w = w - lr * grad
+        losses.append(F.binary_cross_entropy_with_logits(X @ w, y).item())
     return losses, w
 
 
