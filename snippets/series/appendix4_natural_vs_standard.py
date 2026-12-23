@@ -1,59 +1,43 @@
 import matplotlib.pyplot as plt
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
 
-
-# 簡単な2パラメータのロジスティック回帰
-class SimpleLogistic(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.w = nn.Parameter(torch.tensor([0.0, 0.0]))
-
-    def forward(self, x):
-        return torch.sigmoid(x @ self.w)
-
-
-# データ生成（線形分離可能）
+# データ生成: 特徴のスケールに差をつけ、ラベルは確率的に決める
 torch.manual_seed(42)
-X = torch.randn(100, 2)
-y = (X[:, 0] + X[:, 1] > 0).float()
+X = torch.randn(500, 2) * torch.tensor([3.0, 0.3])
+w_true = torch.tensor([0.5, 2.0])
+y = torch.bernoulli(torch.sigmoid(X @ w_true))
 
-# 通常の勾配降下
-model_sgd = SimpleLogistic()
-optimizer_sgd = torch.optim.SGD(model_sgd.parameters(), lr=0.1)
-losses_sgd = []
 
-for _ in range(100):
-    optimizer_sgd.zero_grad()
-    pred = model_sgd(X)
-    loss = F.binary_cross_entropy(pred, y)
-    loss.backward()
-    optimizer_sgd.step()
-    losses_sgd.append(loss.item())
+def train(natural, lr, steps=100):
+    """2パラメータのロジスティック回帰を学習し、損失の推移を返す"""
+    w = torch.zeros(2)
+    losses = []
+    for _ in range(steps):
+        p = torch.sigmoid(X @ w)
+        losses.append(F.binary_cross_entropy_with_logits(X @ w, y).item())
+        grad = X.T @ (p - y) / len(y)
+        if natural:
+            # フィッシャー情報行列: F = E[p(1-p) x x^T]
+            fisher = (X * (p * (1 - p)).unsqueeze(1)).T @ X / len(y)
+            grad = torch.linalg.solve(fisher, grad)
+        w = w - lr * grad
+    return losses, w
 
-# 適応的前処理（Adamで近似的に）
-model_adam = SimpleLogistic()
-optimizer_adam = torch.optim.Adam(model_adam.parameters(), lr=0.1)
-losses_adam = []
 
-for _ in range(100):
-    optimizer_adam.zero_grad()
-    pred = model_adam(X)
-    loss = F.binary_cross_entropy(pred, y)
-    loss.backward()
-    optimizer_adam.step()
-    losses_adam.append(loss.item())
+losses_gd, w_gd = train(natural=False, lr=0.1)
+losses_ng, w_ng = train(natural=True, lr=0.1)
+print(f"通常の勾配: loss={losses_gd[-1]:.4f}, w={w_gd.tolist()}")
+print(f"自然勾配:   loss={losses_ng[-1]:.4f}, w={w_ng.tolist()}")
 
 # 可視化
 plt.figure(figsize=(10, 6))
-plt.plot(losses_sgd, label="SGD (Standard Gradient)", linewidth=2)
-plt.plot(losses_adam, label="Adam (Adaptive Preconditioning)", linewidth=2)
+plt.plot(losses_gd, label="Standard Gradient", linewidth=2)
+plt.plot(losses_ng, label="Natural Gradient", linewidth=2)
 plt.xlabel("Iteration")
 plt.ylabel("Loss")
-plt.title("Convergence: Standard Gradient vs Adaptive Preconditioning")
+plt.title("Convergence: Standard vs Natural Gradient")
 plt.legend()
 plt.grid(True, alpha=0.3)
-plt.yscale("log")
 plt.savefig("gradient_comparison.png", dpi=150, bbox_inches="tight")
 print("収束の比較を gradient_comparison.png に保存")
