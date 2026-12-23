@@ -28,15 +28,18 @@ categories:
   - key: gu2019
     note:
     - 球面、双曲、ユークリッドの直積空間での表現学習。
+  - key: skopek2020
+    note:
+    - 定曲率空間の直積を潜在空間に使うVAE。各成分の曲率は、固定することも学習することもできる。
   - key: bachmann2020
     note:
     - 曲率を学習可能にしたグラフネットワーク。
   - key: law2020
     note:
     - 双曲空間と球面を一般化した、非ゼロの定曲率をもつ擬リーマン多様体での表現学習。NeurIPS 2020。
-  - key: ungar2008
+  - key: ungar2013
     note:
-    - 双曲空間におけるベクトル演算（gyrovector spaces）の体系的な理論書。
+    - 双曲空間におけるベクトル演算（gyrovector spaces）を提唱者が解説した論文。メビウス加法とアインシュタイン加法の関係を扱う。
 - title: 実装とライブラリ
   entries:
   - key: kochurov2020
