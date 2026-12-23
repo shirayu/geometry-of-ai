@@ -25,7 +25,7 @@ def mixture_score(x, means, stds, weights):
 
     注意: log_prob の計算では正規化定数（2π等）を一部省略している。
     スコア（勾配）自体は定数項の影響を受けないため問題ないが、
-    表示される log_prob の絶対値は厳密な対数確率密度ではなく「比例」した値である。
+    log_prob は正規化した対数密度と加法定数の分だけ異なる。
 
     Args:
         x: 入力 [batch, dim]
@@ -43,8 +43,8 @@ def mixture_score(x, means, stds, weights):
     for k in range(K):
         diff = x - means[k]
         log_prob = -0.5 * (diff**2).sum(dim=-1) / (stds[k] ** 2)
-        log_prob -= x.shape[-1] * np.log(stds[k])
-        log_prob += np.log(weights[k])
+        log_prob -= x.shape[-1] * torch.log(stds[k])
+        log_prob += torch.log(weights[k])
         log_probs.append(log_prob)
 
     log_probs = torch.stack(log_probs, dim=-1)  # [batch, K]

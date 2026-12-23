@@ -51,3 +51,14 @@ def test_ddim_invalid_steps(steps):
     ddim = run_path(str(SNIPPETS / "09_ddim_sampler.py"))
     with pytest.raises(ValueError, match="steps"):
         ddim["ddim_sample"](None, ddim["DiffusionSchedule"](1000), (1, 2), steps=steps)
+
+
+def test_mixture_score_matches_log_density_derivative():
+    pytest.importorskip("numpy")
+    pytest.importorskip("matplotlib.pyplot")
+    scores = run_path(str(SNIPPETS / "09_score_visualization.py"))
+    x = torch.tensor([[-3.0], [-1.0], [0.0], [1.0], [3.0]])
+    means = torch.tensor([[-2.0], [2.0]])
+    actual = scores["mixture_score"](x, means, torch.ones(2), torch.tensor([0.5, 0.5]))
+    # p(x) は exp(-x²/2) cosh(2x) に比例する。
+    torch.testing.assert_close(actual, 2 * torch.tanh(2 * x) - x)
