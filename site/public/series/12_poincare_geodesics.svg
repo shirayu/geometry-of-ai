@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+<rect width="400" height="420" fill="#ffffff"/>
+<text x="200" y="28" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">ポアンカレ円板上の測地線</text>
+<circle cx="200" cy="200" r="150" fill="#f7f9fb" stroke="#2c3e50" stroke-width="2"/>
+<line x1="59.05" y1="251.30" x2="340.95" y2="148.70" stroke="#e74c3c" stroke-width="3"/>
+<path d="M 286.04 77.13 A 214.22 214.22 0 0 1 55.11 161.18" fill="none" stroke="#3498db" stroke-width="3"/>
+<path d="M 148.70 340.95 A 125.86 125.86 0 0 1 329.90 275.00" fill="none" stroke="#3498db" stroke-width="3"/>
+<path d="M 322.87 286.04 A 54.60 54.60 0 0 1 349.43 186.93" fill="none" stroke="#3498db" stroke-width="3"/>
+<circle cx="200" cy="200" r="5" fill="#2c3e50"/>
+<text x="200" y="222" font-family="sans-serif" font-size="13" text-anchor="middle">中心</text>
+<line x1="50" y1="378" x2="80" y2="378" stroke="#e74c3c" stroke-width="3"/><text x="88" y="383" font-family="sans-serif" font-size="13">中心を通る測地線（直径）</text>
+<line x1="50" y1="402" x2="80" y2="402" stroke="#3498db" stroke-width="3"/><text x="88" y="407" font-family="sans-serif" font-size="13">その他の測地線（境界に直交する円弧）</text>
+</svg>
