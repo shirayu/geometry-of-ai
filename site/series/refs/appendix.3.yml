@@ -3,7 +3,7 @@ categories:
   entries:
   - key: vaswani2017
     note:
-    - Transformerの原論文。本Appendixで扱う効率化手法（MoE、GQA、LoRA等）の対象となるアーキテクチャの一次文献。
+    - Transformerの原論文。本Appendixで扱う効率化手法（MoE、LoRA等）の対象となるアーキテクチャの一次文献。
 - title: Pruning（剪定）
   entries:
   - key: lecun1990
@@ -31,15 +31,9 @@ categories:
     - 補助損失なしでも負荷分散を実現する手法の提案。Load Balancing Lossの代替アプローチの研究例。
 - title: 効率化手法
   entries:
-  - key: ainslie2023
-    note:
-    - Grouped-Query Attentionの提案。
   - key: hu2021
     note:
     - 低ランク適応によるパラメータ効率的ファインチューニング。
   - key: raposo2024
     note:
     - 深さ方向の動的剪定。
-  - key: dao2022
-    note:
-    - SRAMを活用したメモリ効率的Attention。

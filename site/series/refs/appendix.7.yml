@@ -1,0 +1,44 @@
+categories:
+- title: 推論の律速とKVキャッシュ
+  entries:
+  - key: pope2023
+    note:
+    - 大規模Transformerの推論効率を分析した研究。decodeのメモリ帯域制約の議論を支える。
+  - key: zheng2024
+    note:
+    - RadixAttentionによるリクエスト間のKVキャッシュ再利用。prefix cachingの節の根拠。
+- title: ヘッド共有と量子化
+  entries:
+  - key: shazeer2019
+    note:
+    - KeyとValueを全ヘッドで共有するMulti-Query Attentionの提案。
+  - key: ainslie2023
+    note:
+    - Grouped-Query Attentionの提案。
+  - key: liu2024kivi
+    note:
+    - KVキャッシュの2ビット量子化。KeyとValueで量子化の軸を変える根拠。
+- title: トークンの追い出し
+  entries:
+  - key: xiao2024
+    note:
+    - attention sinkの観察と、先頭と直近を残すStreamingLLMの提案。
+  - key: zhang2023
+    note:
+    - 重みの大きいトークンを残すKVキャッシュの追い出し方針H2O。
+- title: メモリとI/O
+  entries:
+  - key: dao2022
+    note:
+    - タイリングとオンラインSoftmaxによるI/Oを考慮した正確なAttention。
+  - key: kwon2023
+    note:
+    - ブロック単位でKVキャッシュを管理するPagedAttention。
+- title: 投機的デコーディング
+  entries:
+  - key: leviathan2023
+    note:
+    - 下書きモデルと受理の規則により出力分布を保つ投機的デコーディングの提案。
+  - key: chen2023
+    note:
+    - 同時期に提案された投機的サンプリング。

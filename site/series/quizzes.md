@@ -31,3 +31,4 @@
 | A4 | [空間の「物差し」再考: 2点間から情報の密度まで](/series/appendix.4) | [理解度チェックを受ける](/series/appendix.4/quiz) |
 | A5 | [情報幾何学における双対構造: 2種類のまっすぐ](/series/appendix.5) | [理解度チェックを受ける](/series/appendix.5/quiz) |
 | A6 | [特異点の幾何学: AIはなぜ汎化するのか](/series/appendix.6) | [理解度チェックを受ける](/series/appendix.6/quiz) |
+| A7 | [推論高速化の幾何学: 何を再利用し、何を捨てるのか](/series/appendix.7) | [理解度チェックを受ける](/series/appendix.7/quiz) |
