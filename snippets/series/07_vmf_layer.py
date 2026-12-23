@@ -34,10 +34,9 @@ class vMFLayer(nn.Module):
         mu = self.mu_layer(x)
         mu = F.normalize(mu, dim=-1)
 
-        # 集中度（正の値に制約）
+        # 集中度（シグモイドで kappa_min から kappa_max の範囲に収める）
+        # 同じκでも次元が高いほど分布は広がるため、範囲は次元に合わせて選ぶ
         kappa_raw = self.kappa_layer(x)
-        # Softplusで正の値に、さらに範囲を制限
-        kappa = F.softplus(kappa_raw)
-        kappa = self.kappa_min + (self.kappa_max - self.kappa_min) * torch.sigmoid(kappa - 5)
+        kappa = self.kappa_min + (self.kappa_max - self.kappa_min) * torch.sigmoid(kappa_raw)
 
         return mu, kappa

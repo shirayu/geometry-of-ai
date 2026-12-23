@@ -42,7 +42,7 @@ def visualize_attention_with_uncertainty(sentence, attention_weights, kappa_valu
     print("Saved: attention_with_uncertainty.png")
 
 
-# サンプルデータで実行
+# サンプルデータで実行（値はすべて説明用の仮の値）
 sentence = ["The", "quantum", "cat", "sat", "sleepily"]
 np.random.seed(42)
 
@@ -57,7 +57,7 @@ attention = np.array(
     ]
 )
 
-# 確信度：一般的な単語は高κ、専門用語「quantum」は低κ
+# 確信度：「quantum」だけ低κとした例
 kappa = np.array([45.0, 8.0, 50.0, 55.0, 35.0])
 
 visualize_attention_with_uncertainty(sentence, attention, kappa)
