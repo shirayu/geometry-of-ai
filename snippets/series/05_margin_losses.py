@@ -1,3 +1,5 @@
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -30,7 +32,7 @@ class SphereFace(nn.Module):
 
     注意: 原論文（A-Softmax）は特徴を正規化しない。本実装は球面設計に揃えた
     教育用簡略版であり、実際のSphereFaceとは定式化が異なる。
-    また実際のSphereFaceはより複雑なアニーリング戦略を使用する。
+    また原論文は、学習の初期に通常のcos(θ)を混ぜるアニーリングを使用する。
     """
 
     def __init__(self, in_features, num_classes, scale=30.0, margin=4):
@@ -45,17 +47,13 @@ class SphereFace(nn.Module):
         w_norm = F.normalize(self.weight, dim=1)
         cosine = F.linear(x_norm, w_norm)
 
-        # cos(m * θ) の計算（チェビシェフ多項式を使うのが一般的）
-        # ここでは簡略化のため m=2 の場合のみ示す
-        # cos(2θ) = 2cos²(θ) - 1
-        if self.margin == 2:
-            cos_m_theta = 2 * cosine**2 - 1
-        else:
-            # 一般の場合は acos → *m → cos が必要（数値不安定）
-            theta = torch.acos(torch.clamp(cosine, -1 + 1e-7, 1 - 1e-7))
-            cos_m_theta = torch.cos(self.margin * theta)
+        # cos(mθ) は θ > π/m で再び増加するため、単調減少になるように拡張した
+        # ψ(θ) = (-1)^k cos(mθ) - 2k （kπ/m <= θ <= (k+1)π/m）を使う
+        theta = torch.acos(torch.clamp(cosine, -1 + 1e-7, 1 - 1e-7))
+        k = torch.floor(self.margin * theta / math.pi).detach()
+        psi = (1 - 2 * (k % 2)) * torch.cos(self.margin * theta) - 2 * k
 
         one_hot = F.one_hot(labels, num_classes=self.weight.size(0)).float()
-        logits = one_hot * cos_m_theta + (1.0 - one_hot) * cosine
+        logits = one_hot * psi + (1.0 - one_hot) * cosine
 
         return logits * self.scale
