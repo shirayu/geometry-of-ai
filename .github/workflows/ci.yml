@@ -55,3 +55,6 @@ jobs:
 
       - name: Lint
         run: task lint:all
+
+      - name: Test chapter 9 sampling
+        run: task test:ch09

@@ -207,5 +207,6 @@ def compare_euclidean_vs_spherical():
 
 # 実行
 if __name__ == "__main__":
+    torch.manual_seed(42)
     visualize_spherical_diffusion_3d()
     compare_euclidean_vs_spherical()
