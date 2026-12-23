@@ -10,9 +10,9 @@ categories:
   - key: nagata2025
     note:
     - Zipfの意味-頻度則を文脈的多様性（Contextual Diversity）の観点から再定式化。vMF分布の $1/\kappa$ を文脈的多様性の尺度とし、頻度との間にべき乗則が見られることを示した。本回では、低 $\kappa$ （広がり）と頻度の関係を説明するコラムで言及。
-  - key: mardia2000
+  - key: banerjee2005
     note:
-    - 方向統計学の標準的教科書。vMF分布を含む球面上の分布理論を体系的に扱う。
+    - vMF分布の混合モデルによるクラスタリング。vMF分布の密度関数、性質、最尤推定を扱う。
   - key: davidson2018
     note:
     - VAEの潜在空間にvMF分布を導入。球面上のサンプリングとreparameterization trickを扱う。
