@@ -78,9 +78,11 @@ def analyze_intra_inter_similarity(text_emb, image_emb):
 n_samples, dim = 100, 512
 
 # 実際のCLIPでは、テキストと画像は異なる領域に分布する
-# ここでは、その様子を模擬的に再現
-text_emb = torch.randn(n_samples, dim) + torch.tensor([1.0] + [0.0] * (dim - 1))
-image_emb = torch.randn(n_samples, dim) + torch.tensor([-1.0] + [0.0] * (dim - 1))
+# ここでは、第1成分を逆向きにずらして、その様子を模擬的に再現
+# 512次元のノイズのノルムは約22.6なので、ずれが1程度では正規化後の差がほとんど見えない
+shift = 10.0
+text_emb = torch.randn(n_samples, dim) + torch.tensor([shift] + [0.0] * (dim - 1))
+image_emb = torch.randn(n_samples, dim) + torch.tensor([-shift] + [0.0] * (dim - 1))
 
 gap_info = compute_modality_gap(text_emb, image_emb)
 print(f"Modality gap magnitude: {gap_info['gap_magnitude']:.4f}")

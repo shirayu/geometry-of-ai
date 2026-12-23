@@ -21,7 +21,7 @@ categories:
   entries:
   - key: liang2022
     note:
-    - モダリティギャップを発見・分析した論文。共有空間の限界を示す。
+    - モダリティギャップを示し、初期化と対照学習による原因と、下流性能への影響を分析した論文。
 - title: CLIPの限界と構成性
   entries:
   - key: yuksekgonul2023
