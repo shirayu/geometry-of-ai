@@ -3,7 +3,7 @@ categories:
   entries:
   - key: loshchilov2025
     note:
-    - nGPTの原論文。Transformerのすべての表現を単位球面上に制約する設計。arXiv 2024、ICLR 2025に採択。
+    - nGPTの原論文。埋め込み、隠れ状態、重み行列を構成するベクトルを単位球面上に置く設計。arXiv 2024、ICLR 2025に採択。
   - key: wang2017
     note:
     - 顔認証における球面埋め込みの先駆的研究。
