@@ -48,7 +48,7 @@ def cosine_attention(Q, K, V, temperature=1.0, mask=None):
 class MultiHeadAttention(nn.Module):
     """Multi-head Attention（教育目的の実装）"""
 
-    def __init__(self, d_model, num_heads, use_rope=False, use_cosine=False):
+    def __init__(self, d_model, num_heads, use_rope=False, use_cosine=False, cosine_temperature=0.1):
         super().__init__()
         assert d_model % num_heads == 0
 
@@ -57,6 +57,8 @@ class MultiHeadAttention(nn.Module):
         self.d_k = d_model // num_heads
         self.use_rope = use_rope
         self.use_cosine = use_cosine
+        # コサイン類似度は[-1, 1]に収まるため、温度1では重みがほぼ均等になる
+        self.cosine_temperature = cosine_temperature
 
         self.W_q = nn.Linear(d_model, d_model)
         self.W_k = nn.Linear(d_model, d_model)
@@ -83,7 +85,7 @@ class MultiHeadAttention(nn.Module):
 
         # Attention計算
         if self.use_cosine:
-            output, _ = cosine_attention(Q, K, V, mask=mask)
+            output, _ = cosine_attention(Q, K, V, temperature=self.cosine_temperature, mask=mask)
         else:
             output, _ = scaled_dot_product_attention(Q, K, V, mask=mask)
 
