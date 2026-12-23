@@ -4,7 +4,7 @@ import torch
 def fisher_information_gaussian(mu, sigma):
     """正規分布のフィッシャー情報行列（解析的）
 
-    N(mu, sigma^2) のフィッシャー情報行列:
+    N(mu, sigma^2) の (mu, sigma) に関するフィッシャー情報行列:
     [[1/sigma^2, 0],
      [0, 2/sigma^2]]
     """

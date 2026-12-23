@@ -313,7 +313,7 @@ $$D_{\text{KL}}(p_\theta \| p_{\theta+d\theta}) \approx \frac{1}{2} d\theta^\top
 
 ### 数値例：正規分布の場合
 
-正規分布 $\mathcal{N}(\mu, \sigma^2)$ のフィッシャー情報行列は、解析的に求められる：
+正規分布 $\mathcal{N}(\mu, \sigma^2)$ のフィッシャー情報行列は、解析的に求められる。パラメータを平均 $\mu$ と標準偏差 $\sigma$ にとると、次の形になる：
 
 $$F = \begin{pmatrix} \frac{1}{\sigma^2} & 0 \\\\ 0 & \frac{2}{\sigma^2} \end{pmatrix}$$
 
@@ -606,7 +606,7 @@ import torch
 def fisher_information_gaussian(mu, sigma):
     """正規分布のフィッシャー情報行列（解析的）
 
-    N(mu, sigma^2) のフィッシャー情報行列:
+    N(mu, sigma^2) の (mu, sigma) に関するフィッシャー情報行列:
     [[1/sigma^2, 0],
      [0, 2/sigma^2]]
     """
