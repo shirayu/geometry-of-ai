@@ -73,8 +73,9 @@ def _mean_resultant_length(kappa, dim):
     同じ分布どうしでもKLの勾配が0にならない。
     """
     differentiable = torch.is_grad_enabled() and kappa.requires_grad
-    with torch.enable_grad():
-        k = kappa if differentiable else kappa.detach().requires_grad_()
+    # no_grad や inference_mode の中でも、この微分だけは計算する
+    with torch.inference_mode(False), torch.enable_grad():
+        k = kappa if differentiable else kappa.detach().clone().requires_grad_()
         (grad,) = torch.autograd.grad(_log_normalizer_vmf(k, dim).sum(), k, create_graph=differentiable)
     return -grad
 
