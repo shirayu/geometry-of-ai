@@ -95,11 +95,11 @@ e-接続とm-接続は、実は連続的なパラメータ $\alpha$ を持つ接
 
 統計多様体 $\mathcal{S}$ 上の $\alpha$ -接続 $\nabla^{(\alpha)}$ は、実数パラメータ $\alpha \in \mathbb{R}$ によって連続的にパラメトライズされる接続の族である。Fisher計量 $g$ とAmariの $\alpha$ -接続（[Amari & Nagaoka, 2000](#ref-amari2000)）の関係は、以下の式で定められる：
 
-$$\nabla^{(\alpha)} = \nabla^{(0)} - \frac{\alpha}{2} T$$
+$$g(\nabla^{(\alpha)}_X Y, Z) = g(\nabla^{(0)}_X Y, Z) - \frac{\alpha}{2} T(X, Y, Z)$$
 
-ここで $\nabla^{(0)}$ はFisher計量に関するLevi-Civita接続、 $T$ は統計多様体の3次テンソル（**スキューネス・テンソル**、あるいは立方形式とも呼ばれる）である。
+ここで $X, Y, Z$ は任意のベクトル場、 $\nabla^{(0)}$ はFisher計量に関するLevi-Civita接続、 $T$ は統計多様体の3次テンソル（**スキューネス・テンソル**、あるいは立方形式とも呼ばれる）である。
 
-このテンソル $T$ は、確率分布の対数尤度の3次微分から構成される量であり、統計多様体がユークリッド空間とは異なる「歪み」を持つことを反映している。 $T = 0$ であればすべての $\alpha$ -接続は一致するが、一般の統計多様体では $T \neq 0$ であるため、 $\alpha$ の値に応じて異なる「まっすぐ」が生じる。
+対数尤度を $\ell = \log p(x \mid \boldsymbol{\theta})$ とすると、 $T$ の各成分は、対数尤度の1階偏微分を3つ掛け合わせた値の期待値 $T_{ijk} = \mathbb{E}_{x \sim p(\cdot \mid \boldsymbol{\theta})}[(\partial_i \ell)(\partial_j \ell)(\partial_k \ell)]$ である。 $T = 0$ であればすべての $\alpha$ -接続は一致するが、一般の統計多様体では $T \neq 0$ であるため、 $\alpha$ の値に応じて異なる「まっすぐ」が生じる。
 
 $\alpha$ -接続族のうち、特別な3つの値が重要な役割を果たす：
 
