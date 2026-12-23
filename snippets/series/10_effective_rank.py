@@ -16,14 +16,15 @@ def compute_effective_rank(embeddings, use_variance=False):
         effective_rank: 有効ランク（スカラー）。すべての埋め込みが同じ点なら0とする
         singular_values: 特異値の配列
     """
+    # 全点が同じ場合は先に判定する（中心化後は、平均の丸め誤差で0にならないことがある）
+    if (embeddings == embeddings[0]).all():
+        return 0.0, np.zeros(min(embeddings.shape), dtype=np.float32)
+
     # 中心化（平均を引く）
     embeddings_centered = embeddings - embeddings.mean(dim=0, keepdim=True)
 
     # SVD
     U, S, Vh = torch.linalg.svd(embeddings_centered, full_matrices=False)
-
-    if S[0] == 0:
-        return 0.0, S.numpy()
 
     # 特異値を正規化（確率分布に）。最大値で割っておくと、全体のスケールに左右されない
     weights = S / S[0]
