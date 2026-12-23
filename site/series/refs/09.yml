@@ -39,6 +39,9 @@ categories:
   - key: hyvärinen2005
     note:
     - スコアマッチングの原論文。
+  - key: vincent2011
+    note:
+    - デノイジングスコアマッチングを定式化し、デノイジングオートエンコーダとの関係を示した。
 - title: エネルギーベースモデル
   entries:
   - key: lecun2006
