@@ -173,7 +173,7 @@ def compare_euclidean_vs_spherical():
     x_0 = torch.zeros(n_samples, dim)
     x_0[:, 2] = 1.0  # 北極
 
-    # ユークリッド空間での拡散
+    # ドリフトなしのブラウン運動。本文のVP-SDEと違い、原点への収縮項はない。
     def euclidean_diffusion(x_0, timesteps, dt=0.1):
         x = x_0.clone()
         trajectory = [x.clone()]
@@ -207,5 +207,6 @@ def compare_euclidean_vs_spherical():
 
 # 実行
 if __name__ == "__main__":
+    torch.manual_seed(42)
     visualize_spherical_diffusion_3d()
     compare_euclidean_vs_spherical()

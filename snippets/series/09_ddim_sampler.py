@@ -42,8 +42,10 @@ def ddim_sample(model, schedule, shape, steps=50, eta=0.0, device="cpu"):
     Returns:
         x_0: 生成されたサンプル
     """
-    # サンプリングする時刻のリスト
-    timesteps = torch.linspace(schedule.timesteps - 1, 0, steps + 1).long()
+    if not 1 <= steps <= schedule.timesteps:
+        raise ValueError("stepsは1以上、学習時のステップ数以下にしてください")
+    # 添字0は最初のノイズ付加後。終端の-1だけがノイズを加える前の状態を表す。
+    timesteps = torch.linspace(schedule.timesteps - 1, -1, steps + 1).round().long()
 
     # 純粋なノイズから開始
     x = torch.randn(shape, device=device)

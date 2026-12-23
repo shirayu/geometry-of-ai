@@ -25,7 +25,7 @@ def mixture_score(x, means, stds, weights):
 
     注意: log_prob の計算では正規化定数（2π等）を一部省略している。
     スコア（勾配）自体は定数項の影響を受けないため問題ないが、
-    表示される log_prob の絶対値は厳密な対数確率密度ではなく「比例」した値である。
+    log_prob は正規化した対数密度と加法定数の分だけ異なる。
 
     Args:
         x: 入力 [batch, dim]
@@ -43,8 +43,8 @@ def mixture_score(x, means, stds, weights):
     for k in range(K):
         diff = x - means[k]
         log_prob = -0.5 * (diff**2).sum(dim=-1) / (stds[k] ** 2)
-        log_prob -= x.shape[-1] * np.log(stds[k])
-        log_prob += np.log(weights[k])
+        log_prob -= x.shape[-1] * torch.log(stds[k])
+        log_prob += torch.log(weights[k])
         log_probs.append(log_prob)
 
     log_probs = torch.stack(log_probs, dim=-1)  # [batch, K]
@@ -98,7 +98,7 @@ def visualize_score_field_2d():
     ax1 = axes[0]
     contour = ax1.contourf(X.numpy(), Y.numpy(), Z.numpy(), levels=20, cmap="viridis")
     plt.colorbar(contour, ax=ax1, label="p(x)")
-    ax1.scatter(means[:, 0], means[:, 1], c="red", s=100, marker="x", label="Modes")
+    ax1.scatter(means[:, 0], means[:, 1], c="red", s=100, marker="x", label="Component means")
     ax1.set_xlabel("x₁")
     ax1.set_ylabel("x₂")
     ax1.set_title("Probability Density p(x)")
@@ -116,7 +116,7 @@ def visualize_score_field_2d():
         alpha=0.7,
         scale=50,
     )
-    ax2.scatter(means[:, 0], means[:, 1], c="red", s=100, marker="x", label="Modes")
+    ax2.scatter(means[:, 0], means[:, 1], c="red", s=100, marker="x", label="Component means")
     ax2.set_xlabel("x₁")
     ax2.set_ylabel("x₂")
     ax2.set_title("Score Field ∇ log p(x)")
@@ -187,7 +187,7 @@ def visualize_langevin_trajectory():
         ax.scatter(traj[0, 0], traj[0, 1], color=colors[i], marker="o", s=50, label=f"Start {i + 1}")
         ax.scatter(traj[-1, 0], traj[-1, 1], color=colors[i], marker="x", s=50)
 
-    ax.scatter(means[:, 0], means[:, 1], c="red", s=200, marker="*", zorder=5, label="Modes")
+    ax.scatter(means[:, 0], means[:, 1], c="red", s=200, marker="*", zorder=5, label="Component means")
     ax.set_xlabel("x₁")
     ax.set_ylabel("x₂")
     ax.set_title("Langevin Dynamics Trajectories")
