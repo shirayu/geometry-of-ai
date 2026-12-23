@@ -49,6 +49,11 @@ categories:
   - key: welling2011
     note:
     - 確率的勾配Langevin動力学（SGLD）。ベイズ学習への応用。
+- title: 単語埋め込みの線形構造
+  entries:
+  - key: karkada2025
+    note:
+    - word2vecの損失を近似したモデルの学習過程を解析的に解き、線形構造の現れ方を調べた研究。
 - title: 学習の熱力学
   entries:
   - key: okanohara2026
