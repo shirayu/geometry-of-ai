@@ -41,8 +41,14 @@ categories:
   - key: shumailov2023
     note:
     - Model Collapseの分析。自己生成データでの再学習による多様性低下。
+  - key: gerstgrasser2024
+    note:
+    - 実データと生成データを蓄積する場合に、性能の崩壊が避けられる場合があることを実験と理論で分析。
 - title: Dimensional Collapse
   entries:
   - key: jing2022
     note:
     - 対照学習におけるDimensional Collapseの分析。
+  - key: li2025geometry
+    note:
+    - 事前学習と事後学習を通じた、有効ランクと固有値の減衰の変化を分析。

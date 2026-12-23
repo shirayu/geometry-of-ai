@@ -125,6 +125,9 @@
 
 この識別不能性があるからこそ、後述の"Tool Use"は回避策ではなく、必要な構成要素となる。
 
+> [!NOTE]
+> **内部表現の「真偽の方向」との関係：** LLMの内部表現を調べると、十分に大きいモデルでは、事実を述べた文の真偽がおおむね線形な方向として現れる、という報告がある（[Marks & Tegmark, 2024](#ref-marks2024)）。幾何学で真偽が判定できる例に見えるかもしれない。真の文と偽の文それぞれの平均ベクトルの差をとる方法では、各文の真偽を示すラベルを使う。一方、著者らが比較した教師なし手法（CCS）では、真偽が逆になる文のペアから、どちらが真かを与えずに方向を推定できる。ただし、その方向が実際に真偽を表すかを検証するには、外部の基準が必要になる。さらに著者らは、単純で争いのない文を対象としたため、真であることと「一般に信じられていること」や「検証できること」を区別できないと述べている。調べたモデルもLLaMA-2系列に限られる。したがって、真偽の方向が見つかっても、真偽の判定に外部参照が必要な点は変わらない。
+
 ### 次元の呪い（表現距離・密度・曲率すべてに影響）
 
 | 測定量 | 低次元での挙動 | 高次元での挙動 |
@@ -364,6 +367,8 @@ $$d(\mathbf{v}_A, \mathbf{v}_B) + d(\mathbf{v}_B, \mathbf{v}_C) \geq d(\mathbf{v
 
 ## 参考文献
 
+- <a id="ref-marks2024"></a>Marks, S., & Tegmark, M. (2024). The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets. *COLM 2024*. arXiv: [2310.06824](https://arxiv.org/abs/2310.06824)
+    - LLMの内部表現に、文の真偽に対応する線形な方向が現れることを分析。
 - <a id="ref-levina2004"></a>Levina, E., & Bickel, P. J. (2004). Maximum Likelihood Estimation of Intrinsic Dimension. *NeurIPS 2004*, 777–784. [https://proceedings.neurips.cc/paper/2004/hash/74934548253bcab8490ebd74afed7031-Abstract.html](https://proceedings.neurips.cc/paper/2004/hash/74934548253bcab8490ebd74afed7031-Abstract.html)
     - 局所的なk近傍の距離比を使って内在次元を最尤推定する手法。多様体の次元を実用的に推定できる。
 - <a id="ref-facco2017"></a>Facco, E., d'Errico, M., Rodriguez, A., & Laio, A. (2017). Estimating the intrinsic dimension of datasets by a minimal neighborhood information. *Scientific Reports*, 7, 12140. DOI: [10.1038/s41598-017-11873-y](https://doi.org/10.1038/s41598-017-11873-y)
